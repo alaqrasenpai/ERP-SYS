@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-100 dark:bg-gray-700 p-4 sm:p-8">
+  <div class="min-h-screen p-4 sm:p-8">
     <div class="max-w-7xl mx-auto space-y-6">
       <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div>
@@ -7,141 +7,171 @@
           <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('reports.description') }}</p>
         </div>
         <div class="flex gap-3 mt-4 sm:mt-0 print:hidden">
-          <button @click="printReport" class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-bold hover:bg-gray-50 dark:bg-gray-900 shadow-sm transition-colors flex items-center">
-            <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+          <v-btn
+            @click="printReport"
+            variant="outlined"
+            color="grey-darken-1"
+            class="text-none font-bold"
+            height="44"
+          >
+            <template v-slot:prepend>
+              <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            </template>
             {{ $t('reports.print_pdf') }}
-          </button>
-          <button @click="exportCSV" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-700 shadow-sm transition-colors flex items-center">
-            <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </v-btn>
+          <v-btn
+            @click="exportCSV"
+            color="success"
+            elevation="0"
+            class="text-none font-bold"
+            height="44"
+          >
+            <template v-slot:prepend>
+              <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            </template>
             {{ $t('reports.export_excel') }}
-          </button>
+          </v-btn>
         </div>
       </div>
 
       <!-- Navigation Tabs -->
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden mb-6 print:hidden">
-        <nav class="flex divide-x divide-x-reverse divide-gray-100 dark:divide-gray-700" aria-label="Tabs">
-          <button @click="activeReport = 'pnl'" :class="activeReport === 'pnl' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-900'" class="flex-1 group relative min-w-0 overflow-hidden py-4 px-4 text-center text-sm font-bold hover:bg-gray-50 dark:bg-gray-900 focus:z-10 transition-colors">
-            <span>{{ $t('reports.profit_and_loss') }}</span>
-            <span aria-hidden="true" :class="activeReport === 'pnl' ? 'bg-indigo-500' : 'bg-transparent'" class="absolute inset-x-0 bottom-0 h-1"></span>
-          </button>
-          <button @click="activeReport = 'debtors'" :class="activeReport === 'debtors' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-900'" class="flex-1 group relative min-w-0 overflow-hidden py-4 px-4 text-center text-sm font-bold hover:bg-gray-50 dark:bg-gray-900 focus:z-10 transition-colors">
-            <span>{{ $t('reports.debtors_collections') }}</span>
-            <span aria-hidden="true" :class="activeReport === 'debtors' ? 'bg-indigo-500' : 'bg-transparent'" class="absolute inset-x-0 bottom-0 h-1"></span>
-          </button>
-          <button @click="activeReport = 'inventory'" :class="activeReport === 'inventory' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-900'" class="flex-1 group relative min-w-0 overflow-hidden py-4 px-4 text-center text-sm font-bold hover:bg-gray-50 dark:bg-gray-900 focus:z-10 transition-colors">
-            <span>{{ $t('reports.inventory_valuation') }}</span>
-            <span aria-hidden="true" :class="activeReport === 'inventory' ? 'bg-indigo-500' : 'bg-transparent'" class="absolute inset-x-0 bottom-0 h-1"></span>
-          </button>
-        </nav>
-      </div>
+      <v-card class="rounded-2xl print:hidden" elevation="0" border>
+        <v-tabs
+          v-model="activeReport"
+          color="indigo"
+          grow
+        >
+          <v-tab value="pnl" class="text-none font-bold">{{ $t('reports.profit_and_loss') }}</v-tab>
+          <v-tab value="debtors" class="text-none font-bold">{{ $t('reports.debtors_collections') }}</v-tab>
+          <v-tab value="inventory" class="text-none font-bold">{{ $t('reports.inventory_valuation') }}</v-tab>
+        </v-tabs>
+      </v-card>
 
       <div v-if="loading" class="flex justify-center p-12">
-        <svg class="animate-spin h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+        <v-progress-circular indeterminate color="indigo"></v-progress-circular>
       </div>
 
-      <template v-else>
+      <v-window v-else v-model="activeReport">
         <!-- Profit & Loss Report -->
-        <div v-if="activeReport === 'pnl'" class="space-y-6">
-          <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 print:hidden">
-            <h3 class="font-bold text-gray-900 dark:text-white mb-4">{{ $t('reports.date_filter') }}</h3>
-            <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:gap-4 sm: items-end">
-              <div class="flex-1">
-                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">{{ $t('reports.start_date') }}</label>
-                <input v-model="dateRange.start" type="date" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
+        <v-window-item value="pnl">
+          <div class="space-y-6">
+            <v-card class="p-6 rounded-2xl print:hidden" elevation="0" border>
+              <h3 class="font-bold text-gray-900 dark:text-white mb-4">{{ $t('reports.date_filter') }}</h3>
+              <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:gap-4 sm:items-center">
+                <div class="flex-1">
+                  <v-text-field
+                    v-model="dateRange.start"
+                    type="date"
+                    :label="$t('reports.start_date')"
+                    variant="outlined"
+                    hide-details
+                    density="compact"
+                  ></v-text-field>
+                </div>
+                <div class="flex-1">
+                  <v-text-field
+                    v-model="dateRange.end"
+                    type="date"
+                    :label="$t('reports.end_date')"
+                    variant="outlined"
+                    hide-details
+                    density="compact"
+                  ></v-text-field>
+                </div>
+                <v-btn
+                  @click="fetchPnL"
+                  color="indigo"
+                  elevation="0"
+                  class="text-none font-bold"
+                  height="44"
+                >
+                  {{ $t('reports.generate') }}
+                </v-btn>
               </div>
-              <div class="flex-1">
-                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">{{ $t('reports.end_date') }}</label>
-                <input v-model="dateRange.end" type="date" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
-              </div>
-              <button @click="fetchPnL" class="bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 text-white px-4 py-2 shrink-0 whitespace-nowrap rounded-xl font-bold transition-all shadow-sm">
-                {{ $t('reports.generate') }}
-              </button>
-            </div>
-          </div>
+            </v-card>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-              <p class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">{{ $t('reports.total_revenue') }}</p>
-              <p class="text-3xl font-black text-emerald-600 mt-2">{{ currency }}{{ (pnl.totalRevenue || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) }}</p>
-              <p class="text-xs text-gray-400 mt-1">{{ $t('reports.from_sales') }}</p>
-            </div>
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-              <p class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">{{ $t('reports.cogs_expenses') }}</p>
-              <p class="text-3xl font-black text-rose-600 mt-2">{{ currency }}{{ (pnl.totalCostAndExpenses || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) }}</p>
-              <p class="text-xs text-gray-400 mt-1">{{ $t('reports.cogs_desc') }}</p>
-            </div>
-            <div class="bg-indigo-600 p-6 rounded-2xl shadow-md border border-indigo-700 text-white">
-              <p class="text-sm font-bold text-indigo-200 uppercase">{{ $t('reports.net_profit') }}</p>
-              <p class="text-4xl font-black mt-2">{{ currency }}{{ (pnl.netProfit || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) }}</p>
-              <p class="text-xs text-indigo-200 mt-1">{{ $t('reports.revenue_minus_expenses') }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <v-card class="p-6 rounded-2xl" elevation="0" border>
+                <p class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">{{ $t('reports.total_revenue') }}</p>
+                <p class="text-3xl font-black text-emerald-600 mt-2">{{ currency }}{{ (pnl.totalRevenue || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) }}</p>
+                <p class="text-xs text-gray-400 mt-1">{{ $t('reports.from_sales') }}</p>
+              </v-card>
+              <v-card class="p-6 rounded-2xl" elevation="0" border>
+                <p class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase">{{ $t('reports.cogs_expenses') }}</p>
+                <p class="text-3xl font-black text-rose-600 mt-2">{{ currency }}{{ (pnl.totalCostAndExpenses || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) }}</p>
+                <p class="text-xs text-gray-400 mt-1">{{ $t('reports.cogs_desc') }}</p>
+              </v-card>
+              <v-card class="p-6 rounded-2xl bg-indigo-600 border-indigo-700 text-white" elevation="2">
+                <p class="text-sm font-bold text-indigo-200 uppercase">{{ $t('reports.net_profit') }}</p>
+                <p class="text-4xl font-black mt-2">{{ currency }}{{ (pnl.netProfit || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) }}</p>
+                <p class="text-xs text-indigo-200 mt-1">{{ $t('reports.revenue_minus_expenses') }}</p>
+              </v-card>
             </div>
           </div>
-        </div>
+        </v-window-item>
 
         <!-- Debtors & Overdue Report -->
-        <div v-if="activeReport === 'debtors'" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
-          <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
-            <div>
-              <h3 class="text-lg font-black text-gray-900 dark:text-white tracking-tight">{{ $t('reports.debtors_summary') }}</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('reports.debtors_desc') }}</p>
+        <v-window-item value="debtors">
+          <v-card class="rounded-2xl" elevation="0" border>
+            <div class="px-6 py-5 border-b flex justify-between items-center bg-gray-50 dark:bg-gray-900 border-gray-100 dark:border-gray-700">
+              <div>
+                <h3 class="text-lg font-black tracking-tight">{{ $t('reports.debtors_summary') }}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('reports.debtors_desc') }}</p>
+              </div>
             </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-900/50">
-                <tr>
-                  <th scope="col" class="px-4 py-3 sm:px-6 sm:py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('reports.customer') }}</th>
-                  <th scope="col" class="px-4 py-3 sm:px-6 sm:py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('reports.total_debt') }}</th>
-                  <th scope="col" class="px-4 py-3 sm:px-6 sm:py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('reports.alerts') }}</th>
-                  <th scope="col" class="px-4 py-3 sm:px-6 sm:py-4 text-end text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('reports.action') }}</th>
-                </tr>
-              </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
-                <tr v-for="customer in debtors" :key="customer._id" class="hover:bg-gray-50 dark:bg-gray-900/50 transition-colors">
-                  <td class="px-4 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
-                    <div class="text-sm font-bold text-gray-900 dark:text-white">{{ customer.name }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">{{ customer.phone || $t('reports.no_phone') }}</div>
-                  </td>
-                  <td class="px-4 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
-                    <span class="text-lg font-black text-rose-600">{{ currency }}{{ customer.totalDebt.toLocaleString('en-US', {minimumFractionDigits: 2}) }}</span>
-                  </td>
-                  <td class="px-4 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
-                    <span v-if="customer.hasOverdue" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
-                      <svg class="-ms-0.5 me-1.5 h-3 w-3 text-rose-600" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"></circle></svg>
-                      {{ customer.overdueInstallmentsCount }} {{ $t('reports.overdue') }} ({{ currency }}{{ customer.overdueAmount }})
-                    </span>
-                    <span v-else class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                      {{ $t('reports.no_overdue') }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-3 sm:px-6 sm:py-4 whitespace-nowrap text-end text-sm font-medium">
-                    <NuxtLink to="/dashboard/customers" class="text-indigo-600 hover:text-indigo-900 font-bold">{{ $t('reports.go_to_crm') }}</NuxtLink>
-                  </td>
-                </tr>
-                <tr v-if="debtors.length === 0">
-                  <td colspan="4" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
-                    <p class="text-sm font-bold">{{ $t('reports.no_debtors') }}</p>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+            
+            <v-data-table
+              :headers="[
+                { title: $t('reports.customer'), key: 'customerInfo' },
+                { title: $t('reports.total_debt'), key: 'totalDebt' },
+                { title: $t('reports.alerts'), key: 'alerts' },
+                { title: $t('reports.action'), key: 'action', align: 'end' }
+              ]"
+              :items="debtors"
+              class="elevation-0"
+              hide-default-footer
+            >
+              <template v-slot:item.customerInfo="{ item }">
+                <div class="text-sm font-bold">{{ item.name }}</div>
+                <div class="text-xs text-gray-500">{{ item.phone || $t('reports.no_phone') }}</div>
+              </template>
+              <template v-slot:item.totalDebt="{ item }">
+                <span class="text-lg font-black text-rose-600">{{ currency }}{{ item.totalDebt.toLocaleString('en-US', {minimumFractionDigits: 2}) }}</span>
+              </template>
+              <template v-slot:item.alerts="{ item }">
+                <v-chip v-if="item.hasOverdue" color="error" size="small" class="font-bold">
+                  {{ item.overdueInstallmentsCount }} {{ $t('reports.overdue') }} ({{ currency }}{{ item.overdueAmount }})
+                </v-chip>
+                <v-chip v-else color="success" size="small" class="font-bold">
+                  {{ $t('reports.no_overdue') }}
+                </v-chip>
+              </template>
+              <template v-slot:item.action="{ item }">
+                <NuxtLink to="/dashboard/customers" class="text-indigo-600 hover:text-indigo-900 font-bold">{{ $t('reports.go_to_crm') }}</NuxtLink>
+              </template>
+              <template v-slot:no-data>
+                <div class="p-8 text-center text-gray-500 font-bold">
+                  {{ $t('reports.no_debtors') }}
+                </div>
+              </template>
+            </v-data-table>
+          </v-card>
+        </v-window-item>
 
         <!-- Inventory Valuation Report -->
-        <div v-if="activeReport === 'inventory'" class="space-y-6">
-          <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 text-center max-w-lg mx-auto mt-12">
-            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-            </div>
-            <h3 class="text-lg font-black text-gray-900 dark:text-white mb-2">{{ $t('reports.total_inventory_capital') }}</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">{{ $t('reports.inventory_desc') }}</p>
-            <p class="text-5xl font-black text-blue-600 tracking-tight">{{ currency }}{{ (inventoryValuation || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) }}</p>
+        <v-window-item value="inventory">
+          <div class="space-y-6">
+            <v-card class="p-8 rounded-2xl text-center max-w-lg mx-auto mt-12" elevation="0" border>
+              <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+              </div>
+              <h3 class="text-lg font-black mb-2">{{ $t('reports.total_inventory_capital') }}</h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">{{ $t('reports.inventory_desc') }}</p>
+              <p class="text-5xl font-black text-blue-600 tracking-tight">{{ currency }}{{ (inventoryValuation || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) }}</p>
+            </v-card>
           </div>
-        </div>
-
-      </template>
+        </v-window-item>
+      </v-window>
     </div>
   </div>
 </template>

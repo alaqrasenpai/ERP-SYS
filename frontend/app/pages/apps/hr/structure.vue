@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-100 dark:bg-gray-700 p-4 sm:p-6 lg:p-8">
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 sm:p-6 lg:p-8">
     <div class="max-w-7xl mx-auto">
       <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8">
         <div>
@@ -7,114 +7,143 @@
           <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('structure.description') }}</p>
         </div>
         <div class="flex flex-row flex-nowrap gap-2 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0 shrink-0">
-          <button @click="openAddModal()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 text-white rounded-xl font-bold shadow-lg shadow-indigo-200 transition-all flex items-center">
-            <svg class="w-5 h-5 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          <v-btn
+            @click="openAddModal()"
+            color="indigo-darken-1"
+            prepend-icon="mdi-plus"
+            class="text-none font-bold shadow-lg shadow-indigo-200"
+            rounded="xl"
+            height="44"
+          >
             {{ $t('structure.add_department') }}
-          </button>
+          </v-btn>
         </div>
       </div>
 
       <!-- Structure Tree Table -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-xl overflow-hidden mb-8">
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-900">
-              <tr>
-                <th scope="col" class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('structure.department_name') }}</th>
-                <th scope="col" class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('structure.code') }}</th>
-                <th scope="col" class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('structure.manager') }}</th>
-                <th scope="col" class="px-6 py-4 text-end text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('structure.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
-              <tr v-for="dept in sortedDepartments" :key="dept._id" class="hover:bg-gray-50 dark:bg-gray-900 transition-colors">
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="flex items-center" :style="{ paddingInlineStart: `${getDepth(dept._id) * 2}rem` }">
-                    <svg v-if="getDepth(dept._id) > 0" class="w-4 h-4 text-gray-300 me-2 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                    <div class="text-sm font-bold text-gray-900 dark:text-white">{{ dept.name }}</div>
-                  </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-500 dark:text-gray-400">
-                  {{ dept.code }}
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                  <div class="flex items-center">
-                    <div class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold me-3" v-if="dept.managerId">
-                      {{ dept.managerId.name.charAt(0) }}
-                    </div>
-                    <span v-if="dept.managerId">{{ dept.managerId.name }}</span>
-                    <span v-else class="text-gray-400 italic">{{ $t('structure.no_manager') }}</span>
-                  </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
-              <div class="flex items-center justify-end gap-2">
-                  <button @click="openEditModal(dept)" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg font-bold transition-colors">{{ $t('structure.edit') }}</button>
-                  <button @click="deleteDepartment(dept._id)" class="text-red-600 hover:text-red-900 bg-red-50 px-3 py-1.5 rounded-lg font-bold transition-colors">{{ $t('structure.delete') }}</button>
+      <v-card class="rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden mb-8" elevation="0">
+        <v-table hover>
+          <thead class="bg-gray-50 dark:bg-gray-900">
+            <tr>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('structure.department_name') }}</th>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('structure.code') }}</th>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('structure.manager') }}</th>
+              <th class="text-end text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('structure.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+            <tr v-for="dept in sortedDepartments" :key="dept._id">
+              <td>
+                <div class="flex items-center py-2" :style="{ paddingInlineStart: `${getDepth(dept._id) * 2}rem` }">
+                  <v-icon v-if="getDepth(dept._id) > 0" size="small" class="text-gray-300 me-2 rtl:rotate-180">mdi-chevron-right</v-icon>
+                  <div class="text-sm font-bold text-gray-900 dark:text-white">{{ dept.name }}</div>
                 </div>
-            </td>
-              </tr>
-              <tr v-if="departments.length === 0 && !loading">
-                <td colspan="4" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-gray-400">
-                  {{ $t('structure.no_departments_found') }}
-                </td>
-              </tr>
-              <tr v-if="loading">
-                <td colspan="4" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-gray-400">
-                  {{ $t('structure.loading') }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+              </td>
+              <td class="text-sm font-mono text-gray-500 dark:text-gray-400">
+                {{ dept.code }}
+              </td>
+              <td>
+                <div class="flex items-center">
+                  <v-avatar v-if="dept.managerId" color="indigo-lighten-4" size="32" class="me-3">
+                    <span class="text-indigo-700 font-bold text-xs">{{ dept.managerId.name.charAt(0) }}</span>
+                  </v-avatar>
+                  <span v-if="dept.managerId" class="text-sm text-gray-700 dark:text-gray-300">{{ dept.managerId.name }}</span>
+                  <span v-else class="text-sm text-gray-400 italic">{{ $t('structure.no_manager') }}</span>
+                </div>
+              </td>
+              <td class="text-end font-medium">
+                <div class="flex items-center justify-end gap-2">
+                  <v-btn variant="tonal" color="indigo" size="small" class="font-bold text-none" @click="openEditModal(dept)">{{ $t('structure.edit') }}</v-btn>
+                  <v-btn variant="tonal" color="error" size="small" class="font-bold text-none" @click="deleteDepartment(dept._id)">{{ $t('structure.delete') }}</v-btn>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="departments.length === 0 && !loading">
+              <td colspan="4" class="py-12 text-center text-sm text-gray-500 dark:text-gray-400 font-bold">
+                {{ $t('structure.no_departments_found') }}
+              </td>
+            </tr>
+            <tr v-if="loading">
+              <td colspan="4" class="py-12 text-center text-sm text-gray-500 dark:text-gray-400 font-bold">
+                <v-progress-circular indeterminate color="indigo-darken-1" size="30"></v-progress-circular>
+                <span class="ms-3">{{ $t('structure.loading') }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
+      </v-card>
 
       <!-- Add/Edit Modal -->
-      <div v-if="showModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl text-start overflow-hidden shadow-2xl w-full max-w-md border border-gray-100 dark:border-gray-700 flex flex-col max-h-[90vh]">
-          <form @submit.prevent="saveDepartment" class="flex flex-col flex-1 overflow-hidden">
-            <div class="bg-white dark:bg-gray-800 px-6 pt-6 pb-6 overflow-y-auto flex-1">
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6">{{ isEditing ? $t('structure.edit_department') : $t('structure.create_department') }}</h3>
-              
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('structure.department_name_req') }}</label>
-                  <input v-model="form.name" type="text" required class="block w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('structure.code_req') }}</label>
-                  <input v-model="form.code" type="text" required class="block w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono uppercase">
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('structure.parent_department') }}</label>
-                  <select v-model="form.parentDepartmentId" class="block w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                    <option :value="null">{{ $t('structure.none_top_level') }}</option>
-                    <option v-for="d in departments.filter(dep => dep._id !== editingId)" :key="d._id" :value="d._id">{{ d.name }}</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('structure.manager') }}</label>
-                  <select v-model="form.managerId" class="block w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                    <option :value="null">{{ $t('structure.unassigned') }}</option>
-                    <option v-for="emp in employees" :key="emp._id" :value="emp._id">{{ emp.name }}</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('structure.dept_description') }}</label>
-                  <textarea v-model="form.description" rows="3" class="block w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
-                </div>
+      <v-dialog v-model="showModal" max-width="500">
+        <v-card class="rounded-2xl">
+          <v-card-title class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
+            <span class="text-xl font-bold text-gray-900 dark:text-white">{{ isEditing ? $t('structure.edit_department') : $t('structure.create_department') }}</span>
+            <v-btn icon="mdi-close" variant="text" size="small" @click="showModal = false"></v-btn>
+          </v-card-title>
+          
+          <v-card-text class="p-6">
+            <v-form @submit.prevent="saveDepartment" class="space-y-4 pt-2">
+              <v-text-field
+                v-model="form.name"
+                :label="$t('structure.department_name_req')"
+                required
+                variant="outlined"
+                density="comfortable"
+              ></v-text-field>
+
+              <v-text-field
+                v-model="form.code"
+                :label="$t('structure.code_req')"
+                required
+                variant="outlined"
+                density="comfortable"
+                class="font-mono uppercase"
+              ></v-text-field>
+
+              <v-select
+                v-model="form.parentDepartmentId"
+                :label="$t('structure.parent_department')"
+                :items="departments.filter(dep => dep._id !== editingId)"
+                item-title="name"
+                item-value="_id"
+                variant="outlined"
+                density="comfortable"
+                clearable
+                :placeholder="$t('structure.none_top_level')"
+              ></v-select>
+
+              <v-select
+                v-model="form.managerId"
+                :label="$t('structure.manager')"
+                :items="employees"
+                item-title="name"
+                item-value="_id"
+                variant="outlined"
+                density="comfortable"
+                clearable
+                :placeholder="$t('structure.unassigned')"
+              ></v-select>
+
+              <v-textarea
+                v-model="form.description"
+                :label="$t('structure.dept_description')"
+                rows="3"
+                variant="outlined"
+                density="comfortable"
+              ></v-textarea>
+
+              <div class="pt-4 flex justify-end gap-3">
+                <v-btn variant="outlined" color="grey-darken-1" @click="showModal = false" class="text-none font-bold">
+                  {{ $t('structure.cancel') }}
+                </v-btn>
+                <v-btn type="submit" color="indigo-darken-1" variant="flat" class="text-none font-bold">
+                  {{ isEditing ? $t('structure.save_changes') : $t('structure.create') }}
+                </v-btn>
               </div>
-            </div>
-            <div class="bg-gray-50 dark:bg-gray-900 px-6 py-4 flex flex-row-reverse border-t border-gray-100 dark:border-gray-700 flex-shrink-0 gap-3">
-              <button type="submit" class="inline-flex justify-center rounded-lg px-4 py-2 shrink-0 whitespace-nowrap bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 ms-3">
-                {{ isEditing ? $t('structure.save_changes') : $t('structure.create') }}
-              </button>
-              <button type="button" @click="showModal = false" class="inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 shrink-0 whitespace-nowrap bg-white dark:bg-gray-800 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-900">
-                {{ $t('structure.cancel') }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
+            </v-form>
+          </v-card-text>
+        </v-card>
+      </v-dialog>
 
     </div>
   </div>

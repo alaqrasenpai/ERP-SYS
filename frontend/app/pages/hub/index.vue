@@ -8,7 +8,8 @@
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 px-4">
       
       <!-- App Card Component (Inline for simplicity) -->
-      <NuxtLink v-for="app in availableApps" :key="app.id" :to="app.disabled ? '' : app.path" 
+      <v-card v-for="app in availableApps" :key="app.id" :to="app.disabled ? '' : app.path" 
+                elevation="0"
                 class="relative flex flex-col items-center justify-center p-8 rounded-3xl border transition-all duration-300"
                 :class="[
                   app.disabled 
@@ -28,7 +29,7 @@
         <div v-if="app.disabled" class="absolute top-4 end-4 text-gray-400 dark:text-gray-500">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
         </div>
-      </NuxtLink>
+      </v-card>
 
     </div>
   </div>

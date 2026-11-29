@@ -12,10 +12,10 @@
 
     <!-- Stats Grid -->
     <div v-if="loading" class="flex justify-center p-8">
-      <svg class="animate-spin h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+      <v-progress-circular indeterminate color="indigo"></v-progress-circular>
     </div>
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 relative overflow-hidden group">
+      <v-card elevation="0" class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 relative overflow-hidden group">
         <div class="absolute -right-4 -top-4 w-24 h-24 bg-blue-50 dark:bg-blue-900/20 rounded-full blur-2xl group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 transition-all"></div>
         <div class="flex justify-between items-start relative z-10">
           <div>
@@ -29,9 +29,9 @@
         <div class="mt-4 flex items-center text-sm font-bold text-emerald-600 relative z-10">
           {{ $t('inventory_dashboard.in_categories') }} {{ stats.metrics?.totalCategories || 0 }}
         </div>
-      </div>
+      </v-card>
 
-      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 relative overflow-hidden group">
+      <v-card elevation="0" class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 relative overflow-hidden group">
         <div class="absolute -right-4 -top-4 w-24 h-24 bg-rose-50 dark:bg-rose-900/20 rounded-full blur-2xl group-hover:bg-rose-100 dark:group-hover:bg-rose-900/30 transition-all"></div>
         <div class="flex justify-between items-start relative z-10">
           <div>
@@ -45,9 +45,9 @@
         <div class="mt-4 flex items-center text-sm font-bold text-rose-600 relative z-10">
           {{ $t('inventory_dashboard.require_reorder') }}
         </div>
-      </div>
+      </v-card>
 
-      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 relative overflow-hidden group">
+      <v-card elevation="0" class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 relative overflow-hidden group">
         <div class="absolute -right-4 -top-4 w-24 h-24 bg-emerald-50 dark:bg-emerald-900/20 rounded-full blur-2xl group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30 transition-all"></div>
         <div class="flex justify-between items-start relative z-10">
           <div>
@@ -61,9 +61,9 @@
         <div class="mt-4 flex items-center text-sm font-bold text-emerald-600 relative z-10">
           {{ $t('inventory_dashboard.estimated_retail_value') }}
         </div>
-      </div>
+      </v-card>
 
-      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 relative overflow-hidden group">
+      <v-card elevation="0" class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 relative overflow-hidden group">
         <div class="absolute -right-4 -top-4 w-24 h-24 bg-amber-50 dark:bg-amber-900/20 rounded-full blur-2xl group-hover:bg-amber-100 dark:group-hover:bg-amber-900/30 transition-all"></div>
         <div class="flex justify-between items-start relative z-10">
           <div>
@@ -77,45 +77,49 @@
         <div class="mt-4 flex items-center text-sm font-bold text-gray-500 dark:text-gray-400 relative z-10">
           {{ $t('inventory_dashboard.incoming_shipments') }}
         </div>
-      </div>
+      </v-card>
     </div>
 
     <div v-if="!loading" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
+      <v-card elevation="0" class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-lg font-black text-gray-900 dark:text-white tracking-tight">{{ $t('inventory_dashboard.recent_stock_movements') }}</h2>
           <NuxtLink to="/apps/inventory/movements" class="text-sm font-bold text-indigo-600 hover:text-indigo-700">{{ $t('inventory_dashboard.view_all') }}</NuxtLink>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-gray-500 uppercase bg-gray-50 dark:bg-gray-900/50">
-              <tr>
-                <th class="px-4 py-3">{{ $t('inventory_dashboard.item') }}</th>
-                <th class="px-4 py-3">{{ $t('inventory_dashboard.type') }}</th>
-                <th class="px-4 py-3">{{ $t('inventory_dashboard.qty') }}</th>
-                <th class="px-4 py-3">{{ $t('inventory_dashboard.date') }}</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-              <tr v-if="!stats.recentMovements?.length">
-                <td colspan="4" class="px-4 py-4 text-center text-gray-500">No recent movements</td>
-              </tr>
-              <tr v-for="(m, i) in stats.recentMovements" :key="m.id || i">
-                <td class="px-4 py-3 font-bold text-gray-900 dark:text-white">{{ m.itemName }}</td>
-                <td class="px-4 py-3">
-                  <span :class="m.type === 'IN' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'" class="px-2 py-1 rounded text-xs font-bold">
-                    {{ m.type }}
-                  </span>
-                </td>
-                <td class="px-4 py-3 font-mono">{{ m.type === 'IN' ? '+' : '-' }}{{ m.quantity }}</td>
-                <td class="px-4 py-3 text-gray-500">{{ new Date().toLocaleDateString() }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+        
+        <v-data-table
+          :headers="[
+            { title: $t('inventory_dashboard.item'), key: 'itemName', align: 'start' },
+            { title: $t('inventory_dashboard.type'), key: 'type', align: 'start' },
+            { title: $t('inventory_dashboard.qty'), key: 'quantity', align: 'start' },
+            { title: $t('inventory_dashboard.date'), key: 'date', align: 'start' }
+          ]"
+          :items="stats.recentMovements || []"
+          :items-per-page="5"
+          hide-default-footer
+          class="bg-transparent"
+        >
+          <template v-slot:item.itemName="{ item }">
+            <span class="font-bold text-gray-900 dark:text-white">{{ item.itemName }}</span>
+          </template>
+          <template v-slot:item.type="{ item }">
+            <v-chip :color="item.type === 'IN' ? 'success' : 'primary'" size="small" class="font-bold">
+              {{ item.type }}
+            </v-chip>
+          </template>
+          <template v-slot:item.quantity="{ item }">
+            <span class="font-mono">{{ item.type === 'IN' ? '+' : '-' }}{{ item.quantity }}</span>
+          </template>
+          <template v-slot:item.date>
+            <span class="text-gray-500">{{ new Date().toLocaleDateString() }}</span>
+          </template>
+          <template v-slot:no-data>
+            <div class="p-4 text-center text-gray-500">No recent movements</div>
+          </template>
+        </v-data-table>
+      </v-card>
 
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
+      <v-card elevation="0" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-lg font-black text-gray-900 dark:text-white tracking-tight">{{ $t('inventory_dashboard.top_categories') }}</h2>
         </div>
@@ -128,12 +132,15 @@
               <span class="text-sm font-bold text-gray-700 dark:text-gray-300">{{ c.name }}</span>
               <span class="text-sm font-bold text-gray-900 dark:text-white">{{ 45 - (i * 10) }}%</span>
             </div>
-            <div class="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2">
-              <div :class="i === 0 ? 'bg-indigo-500' : i === 1 ? 'bg-indigo-400' : i === 2 ? 'bg-indigo-300' : 'bg-gray-300'" class="h-2 rounded-full" :style="`width: ${45 - (i * 10)}%`"></div>
-            </div>
+            <v-progress-linear
+              :model-value="45 - (i * 10)"
+              :color="i === 0 ? 'indigo-darken-1' : i === 1 ? 'indigo' : i === 2 ? 'indigo-lighten-1' : 'grey'"
+              height="8"
+              rounded
+            ></v-progress-linear>
           </div>
         </div>
-      </div>
+      </v-card>
     </div>
   </div>
 </template>

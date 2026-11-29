@@ -1,94 +1,124 @@
 <template>
   <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 sm:p-8">
     <div class="max-w-5xl mx-auto space-y-6">
-      
-      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 ">
+
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
           <h2 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight truncate">{{ $t('devices.title') }}</h2>
           <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('devices.description') }}</p>
         </div>
-        <button @click="showModal = true" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-indigo-200">
+        <v-btn color="indigo-darken-1" @click="showModal = true" class="font-bold shadow-lg">
           {{ $t('devices.register_device') }}
-        </button>
+        </v-btn>
       </div>
 
       <div v-if="loading" class="flex justify-center p-12">
-        <svg class="animate-spin h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+        <v-progress-circular indeterminate color="indigo-darken-1" size="40" />
       </div>
 
-      <div v-else class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
-          <thead class="bg-gray-50 dark:bg-gray-900">
+      <v-card v-else variant="flat" class="rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <v-table hover>
+          <thead>
             <tr>
-              <th class="px-6 py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.device_name') }}</th>
-              <th class="px-6 py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.serial_number') }}</th>
-              <th class="px-6 py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">IP Address</th>
-              <th class="px-6 py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.status') }}</th>
-              <th class="px-6 py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.last_ping') }}</th>
-              <th class="px-6 py-4 text-end text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.actions') }}</th>
+              <th class="text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.device_name') }}</th>
+              <th class="text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.serial_number') }}</th>
+              <th class="text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">IP Address</th>
+              <th class="text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.status') }}</th>
+              <th class="text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.last_ping') }}</th>
+              <th class="text-end text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('devices.actions') }}</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+          <tbody>
             <tr v-for="dev in devices" :key="dev._id">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">{{ dev.deviceName }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-mono">{{ dev.serialNumber }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-mono">{{ dev.ipAddress || 'N/A' }}:{{ dev.port || 4370 }}</td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span :class="{'bg-emerald-100 text-emerald-800': dev.status === 'Online', 'bg-red-100 text-red-800': dev.status === 'Offline'}" class="px-2 py-1 text-[10px] font-bold uppercase rounded-md">
+              <td class="text-sm font-bold">{{ dev.deviceName }}</td>
+              <td class="text-sm text-gray-500 dark:text-gray-400 font-mono">{{ dev.serialNumber }}</td>
+              <td class="text-sm text-gray-500 dark:text-gray-400 font-mono">{{ dev.ipAddress || 'N/A' }}:{{ dev.port || 4370 }}</td>
+              <td>
+                <v-chip
+                  :color="dev.status === 'Online' ? 'success' : 'error'"
+                  size="small"
+                  variant="tonal"
+                  class="font-bold uppercase text-[10px]"
+                >
                   {{ dev.status === 'Online' ? $t('devices.online') : (dev.status === 'Offline' ? $t('devices.offline') : dev.status) }}
-                </span>
+                </v-chip>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              <td class="text-sm text-gray-500 dark:text-gray-400">
                 {{ dev.lastPing ? new Date(dev.lastPing).toLocaleString() : $t('devices.never') }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-end space-x-2">
-                <button @click="fetchLogs(dev._id)" class="text-indigo-600 hover:text-indigo-900 font-bold text-sm bg-indigo-50 px-3 py-1 rounded-lg me-2">Fetch Data</button>
-                <button @click="deleteDevice(dev._id)" class="text-red-600 hover:text-red-900 font-bold text-sm bg-red-50 px-3 py-1 rounded-lg">{{ $t('devices.delete') }}</button>
+              <td class="text-end">
+                <v-btn variant="tonal" color="indigo-darken-1" size="small" class="font-bold me-2" @click="fetchLogs(dev._id)">Fetch Data</v-btn>
+                <v-btn variant="tonal" color="error" size="small" class="font-bold" @click="deleteDevice(dev._id)">{{ $t('devices.delete') }}</v-btn>
               </td>
             </tr>
             <tr v-if="devices.length === 0">
-              <td colspan="5" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400 font-bold">{{ $t('devices.no_devices') }}</td>
+              <td colspan="6" class="text-center text-gray-500 dark:text-gray-400 font-bold py-12">{{ $t('devices.no_devices') }}</td>
             </tr>
           </tbody>
-        </table>
-      </div>
+        </v-table>
+      </v-card>
 
       <!-- Add Device Modal -->
-      <div v-if="showModal" class="fixed inset-0 bg-gray-900/50 flex items-center justify-center p-4 z-50">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
-          <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ $t('devices.register_title') }}</h3>
-            <button @click="showModal = false" class="text-gray-400 hover:text-gray-600 dark:text-gray-400">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-          </div>
-          <form @submit.prevent="saveDevice" class="p-6 space-y-4">
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('devices.device_name') }}</label>
-              <input type="text" v-model="form.deviceName" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500" :placeholder="$t('devices.name_placeholder')">
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('devices.serial_number') }}</label>
-              <input type="text" v-model="form.serialNumber" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500 font-mono" :placeholder="$t('devices.sn_placeholder')">
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ $t('devices.sn_hint') }}</p>
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">IP Address</label>
-              <input type="text" v-model="form.ipAddress" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500 font-mono" placeholder="192.168.1.201">
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Port</label>
-              <input type="number" v-model="form.port" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500 font-mono" placeholder="4370">
-            </div>
-            <div class="pt-4 flex justify-end gap-3">
-              <button type="button" @click="showModal = false" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl font-medium">{{ $t('devices.cancel') }}</button>
-              <button type="submit" :disabled="saving" class="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold">
-                {{ saving ? $t('devices.registering') : $t('devices.register_btn') }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
+      <v-dialog v-model="showModal" max-width="480" persistent>
+        <v-card class="rounded-2xl overflow-hidden">
+          <v-card-title class="flex justify-between items-center bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700 px-6 py-4">
+            <span class="text-lg font-bold">{{ $t('devices.register_title') }}</span>
+            <v-btn icon variant="text" size="small" @click="showModal = false">
+              <v-icon>mdi-close</v-icon>
+            </v-btn>
+          </v-card-title>
+          <v-card-text>
+            <form @submit.prevent="saveDevice" class="space-y-4 pt-2">
+              <v-text-field
+                v-model="form.deviceName"
+                :label="$t('devices.device_name')"
+                :placeholder="$t('devices.name_placeholder')"
+                variant="outlined"
+                density="comfortable"
+                :rules="[v => !!v || 'Required']"
+              />
+              <div>
+                <v-text-field
+                  v-model="form.serialNumber"
+                  :label="$t('devices.serial_number')"
+                  :placeholder="$t('devices.sn_placeholder')"
+                  variant="outlined"
+                  density="comfortable"
+                  class="font-mono"
+                  :rules="[v => !!v || 'Required']"
+                  :hint="$t('devices.sn_hint')"
+                  persistent-hint
+                />
+              </div>
+              <v-text-field
+                v-model="form.ipAddress"
+                label="IP Address"
+                placeholder="192.168.1.201"
+                variant="outlined"
+                density="comfortable"
+                class="font-mono"
+                :rules="[v => !!v || 'Required']"
+              />
+              <v-text-field
+                v-model="form.port"
+                label="Port"
+                placeholder="4370"
+                type="number"
+                variant="outlined"
+                density="comfortable"
+                class="font-mono"
+                :rules="[v => !!v || 'Required']"
+              />
+              <div class="flex justify-end gap-3 pt-4">
+                <v-btn variant="outlined" @click="showModal = false">{{ $t('devices.cancel') }}</v-btn>
+                <v-btn type="submit" color="indigo-darken-1" :loading="saving" :disabled="saving" class="font-bold">
+                  {{ saving ? $t('devices.registering') : $t('devices.register_btn') }}
+                </v-btn>
+              </div>
+            </form>
+          </v-card-text>
+        </v-card>
+      </v-dialog>
 
     </div>
   </div>

@@ -9,28 +9,34 @@
           <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{{ $t('pos.terminal') }}</h1>
           <p class="text-xs font-bold text-gray-400 mt-0.5">{{ $t('pos.open_shift_prompt', 'فتح شاشة البيع') }}</p>
         </div>
-        <div v-if="shiftOpen" class="px-3 py-1 bg-emerald-50 border border-emerald-100 text-emerald-600 rounded-full text-xs font-black">
+        <v-chip v-if="shiftOpen" color="success" class="font-black" size="small">
           {{ $t('pos.shift_active', 'وردية نشطة') }}
-        </div>
+        </v-chip>
       </div>
       
       <!-- Actions Area (Left in RTL) -->
       <div class="flex items-center gap-4">
         <!-- Search -->
-        <div class="relative w-80">
-          <div class="absolute inset-y-0 right-0 pe-3 flex items-center pointer-events-none">
-            <svg class="h-5 w-5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-          </div>
-          <input v-model="searchQuery" type="text" :placeholder="$t('pos.search_placeholder', 'البحث في المخزن...')" class="block w-full pe-10 ps-3 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-shadow bg-gray-50 dark:bg-gray-900 focus:bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+        <div class="w-80">
+          <v-text-field
+            v-model="searchQuery"
+            :placeholder="$t('pos.search_placeholder', 'البحث في المخزن...')"
+            prepend-inner-icon="mdi-magnify"
+            variant="outlined"
+            density="compact"
+            hide-details
+            rounded="xl"
+            bg-color="grey-lighten-4"
+          ></v-text-field>
         </div>
         
         <!-- Shift Actions -->
-        <button v-if="!shiftOpen" @click="openShift" class="px-4 py-2.5 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl transition-colors shadow-sm text-sm">
+        <v-btn v-if="!shiftOpen" @click="openShift" color="black" rounded="xl" class="font-bold">
           {{ $t('pos.open_shift') }}
-        </button>
-        <button v-if="shiftOpen" @click="closeShift" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold rounded-xl transition-colors text-sm">
+        </v-btn>
+        <v-btn v-if="shiftOpen" @click="closeShift" color="error" variant="outlined" rounded="xl" class="font-bold">
           {{ $t('pos.close_shift') }}
-        </button>
+        </v-btn>
       </div>
     </div>
 
@@ -39,14 +45,23 @@
       <div class="flex items-center gap-6">
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-gray-500 dark:text-gray-400">{{ $t('pos.filter', 'تصفية:') }}</span>
-          <select class="text-sm font-bold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 focus:ring-0 focus:border-emerald-500 text-gray-700 dark:text-gray-300">
-            <option>{{ $t('pos.all', 'الكل') }}</option>
-          </select>
+          <v-select
+            :items="[$t('pos.all', 'الكل')]"
+            density="compact"
+            variant="outlined"
+            hide-details
+            rounded="lg"
+            class="w-32 text-sm font-bold"
+          ></v-select>
         </div>
-        <label class="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked class="rounded border-gray-300 dark:border-gray-600 text-emerald-500 focus:ring-emerald-500 w-4 h-4">
-          <span class="text-xs font-bold text-gray-600 dark:text-gray-400">{{ $t('pos.active', 'نشط') }}</span>
-        </label>
+        <v-checkbox
+          label="نشط"
+          color="success"
+          density="compact"
+          hide-details
+          class="font-bold text-xs"
+          model-value="true"
+        ></v-checkbox>
       </div>
       <div class="text-xs font-bold text-gray-500 dark:text-gray-400">
         {{ $t('pos.total_count', 'الإجمالي:') }} <span class="text-gray-900 dark:text-white">{{ filteredProducts.length }}</span>
@@ -62,12 +77,12 @@
         <!-- Cart Header -->
         <div class="p-5 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900/50">
           <h2 class="font-black text-gray-900 dark:text-white flex items-center text-lg">
-            <svg class="w-5 h-5 me-2 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <v-icon color="success" class="me-2">mdi-cart-outline</v-icon>
             {{ $t('pos.cart', 'سلة البيع') }}
           </h2>
-          <button @click="showAddCustomerModal = true" class="px-4 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition-colors shadow-sm shadow-emerald-500/20">
+          <v-btn @click="showAddCustomerModal = true" color="success" size="small" rounded="lg" class="font-bold" elevation="2">
             {{ $t('pos.add_customer', 'إضافة عميل جديد') }}
-          </button>
+          </v-btn>
         </div>
 
         <!-- Customer & Payment Setup -->
@@ -135,35 +150,34 @@
         <!-- Cart Items list -->
         <div class="flex-1 overflow-y-auto p-4 bg-gray-50 dark:bg-gray-900/30">
           <div v-if="cart.length === 0" class="h-full flex flex-col items-center justify-center text-gray-300">
-            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4 border border-gray-200 dark:border-gray-700 border-dashed">
-              <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-            </div>
+            <v-icon size="64" color="grey-lighten-2" class="mb-4">mdi-cart-remove</v-icon>
             <p class="font-bold text-sm">{{ $t('pos.cart_empty', 'لم يتم إضافة أصناف بعد') }}</p>
           </div>
           
-          <ul v-else class="space-y-3">
-            <li v-for="(item, index) in cart" :key="item.productId" class="bg-white dark:bg-gray-800 p-3 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col">
-              <div class="flex justify-between items-start mb-2">
+          <v-list v-else lines="two" bg-color="transparent" class="p-0">
+            <v-list-item
+              v-for="(item, index) in cart" :key="item.productId"
+              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm mb-3 p-3"
+            >
+              <div class="flex justify-between items-start mb-2 w-full">
                 <div>
                   <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-tight">{{ item.nameAr || item.nameEn }}</h4>
                   <div class="text-xs text-gray-400 mt-0.5">{{ item.price.toFixed(2) }} {{ currency }}</div>
                 </div>
-                <button @click="removeFromCart(index)" class="text-gray-300 hover:text-rose-500 transition-colors p-1">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
+                <v-btn icon="mdi-close" variant="text" color="error" size="small" @click="removeFromCart(index)"></v-btn>
               </div>
-              <div class="flex justify-between items-center mt-auto pt-2 border-t border-gray-50">
+              <div class="flex justify-between items-center mt-auto pt-2 border-t border-gray-50 w-full">
                 <div class="flex items-center bg-gray-50 dark:bg-gray-900 rounded-lg p-0.5 border border-gray-100 dark:border-gray-700">
-                  <button @click="updateQuantity(index, -1)" class="w-7 h-7 flex items-center justify-center bg-white dark:bg-gray-800 rounded-md text-gray-500 dark:text-gray-400 font-bold shadow-sm hover:text-emerald-600">-</button>
+                  <v-btn size="x-small" variant="flat" color="white" class="text-grey-darken-1 shadow-sm font-bold" @click="updateQuantity(index, -1)">-</v-btn>
                   <input type="number" v-model.number="item.quantity" @change="recalculateCart" class="w-10 text-center text-xs font-black bg-transparent border-none focus:ring-0 p-0">
-                  <button @click="updateQuantity(index, 1)" class="w-7 h-7 flex items-center justify-center bg-white dark:bg-gray-800 rounded-md text-gray-500 dark:text-gray-400 font-bold shadow-sm hover:text-emerald-600">+</button>
+                  <v-btn size="x-small" variant="flat" color="white" class="text-grey-darken-1 shadow-sm font-bold" @click="updateQuantity(index, 1)">+</v-btn>
                 </div>
                 <div class="font-black text-emerald-600 text-sm">
                   {{ item.totalPrice.toFixed(2) }} {{ currency }}
                 </div>
               </div>
-            </li>
-          </ul>
+            </v-list-item>
+          </v-list>
         </div>
 
         <!-- Totals & Checkout -->
@@ -195,52 +209,69 @@
             </div>
           </div>
 
-          <button @click="checkout" :disabled="cart.length === 0 || !shiftOpen || loading" 
-                  class="w-full py-4 bg-[#81C7A1] disabled:bg-gray-200 disabled:text-gray-400 text-white rounded-xl text-base font-black tracking-wide shadow-lg hover:bg-emerald-400 transition-colors flex justify-center items-center">
-            <svg v-if="!loading" class="w-5 h-5 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <svg v-else class="animate-spin -ms-1 me-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <v-btn
+            @click="checkout"
+            :disabled="cart.length === 0 || !shiftOpen || loading" 
+            :loading="loading"
+            color="#81C7A1"
+            size="x-large"
+            block
+            class="text-white font-black tracking-wide shadow-lg rounded-xl"
+          >
+            <v-icon start>mdi-check-circle-outline</v-icon>
             {{ $t('pos.confirm_delivery', 'تثبيت وعرض الفاتورة') }}
-          </button>
+          </v-btn>
         </div>
       </div>
 
       <!-- Products Grid (Left side in RTL) -->
       <div class="flex-1 overflow-y-auto p-6 relative">
-        <div v-if="!shiftOpen" class="absolute inset-0 z-20 bg-white dark:bg-gray-800/50 backdrop-blur-sm flex flex-col items-center justify-center text-gray-500 dark:text-gray-400">
-          <svg class="w-16 h-16 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        <div v-if="!shiftOpen" class="absolute inset-0 z-20 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm flex flex-col items-center justify-center text-gray-500 dark:text-gray-400">
+          <v-icon size="64" color="grey-lighten-1" class="mb-4">mdi-store-alert</v-icon>
           <p class="text-xl font-black text-gray-400">{{ $t('pos.shift_closed_msg', 'الرجاء فتح وردية للبدء بالبيع') }}</p>
         </div>
         
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5">
-          <div v-for="product in filteredProducts" :key="product._id" @click="addToCart(product)" 
-               class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 cursor-pointer hover:border-emerald-300 hover:shadow-lg transition-all group flex flex-col relative h-[180px]" 
-               :class="{ 'opacity-50 pointer-events-none grayscale': product.stockQuantity <= 0 }">
-            
-            <!-- Top star icon -->
-            <div class="absolute top-3 left-3">
-              <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-            </div>
-            
-            <!-- 3D Box Icon -->
-            <div class="w-12 h-12 mx-auto mb-3 text-emerald-500 group-hover:scale-110 transition-transform">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-full h-full"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-            </div>
-            
-            <div class="text-center flex-1 flex flex-col justify-end">
-              <h3 class="text-sm font-black text-gray-900 dark:text-white leading-tight mb-1">{{ product.nameAr || product.nameEn }}</h3>
-              <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">{{ product.category?.nameEn || product.category?.nameAr || 'General' }}</p>
-              
-              <div class="text-base font-black text-emerald-600 mb-2">{{ product.price.toFixed(2) }} {{ currency }}</div>
-              
-              <div class="mt-auto flex justify-center">
-                <span class="text-[10px] font-black px-3 py-1 rounded-full border" 
-                      :class="product.stockQuantity > 5 ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : (product.stockQuantity > 0 ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-rose-50 text-rose-600 border-rose-100')">
-                  {{ product.stockQuantity > 0 ? product.stockQuantity + ' ' + $t('pos.in_stock', 'في المخزن') : $t('pos.out_of_stock', 'نفذت الكمية') }}
-                </span>
+        <v-row dense>
+          <v-col
+            v-for="product in filteredProducts"
+            :key="product._id"
+            cols="6" sm="4" md="3" lg="2" xl="2"
+          >
+            <v-card
+              @click="addToCart(product)"
+              :disabled="product.stockQuantity <= 0"
+              class="rounded-2xl border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-emerald-300 hover:shadow-lg transition-all group flex flex-col relative h-[180px] p-5"
+              elevation="0"
+            >
+              <!-- Top star icon -->
+              <div class="absolute top-3 left-3">
+                <v-icon size="small" color="amber-accent-3">mdi-star</v-icon>
               </div>
-            </div>
-          </div>
-        </div>
+              
+              <!-- 3D Box Icon -->
+              <div class="mx-auto mb-3 text-emerald-500 group-hover:scale-110 transition-transform">
+                <v-icon size="48">mdi-package-variant-closed</v-icon>
+              </div>
+              
+              <div class="text-center flex-1 flex flex-col justify-end">
+                <h3 class="text-sm font-black text-gray-900 dark:text-white leading-tight mb-1">{{ product.nameAr || product.nameEn }}</h3>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">{{ product.category?.nameEn || product.category?.nameAr || 'General' }}</p>
+                
+                <div class="text-base font-black text-emerald-600 mb-2">{{ product.price.toFixed(2) }} {{ currency }}</div>
+                
+                <div class="mt-auto flex justify-center">
+                  <v-chip
+                    size="x-small"
+                    :color="product.stockQuantity > 5 ? 'success' : (product.stockQuantity > 0 ? 'warning' : 'error')"
+                    class="font-black"
+                  >
+                    {{ product.stockQuantity > 0 ? product.stockQuantity + ' ' + $t('pos.in_stock', 'في المخزن') : $t('pos.out_of_stock', 'نفذت الكمية') }}
+                  </v-chip>
+                </div>
+              </div>
+            </v-card>
+          </v-col>
+        </v-row>
       </div>
 
     </div>
@@ -292,38 +323,46 @@
     </div>
 
     <!-- Add Customer Modal -->
-    <div v-if="showAddCustomerModal" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 print:hidden dir-rtl">
-      <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
-        <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900/50">
-          <h3 class="text-lg font-black text-gray-900 dark:text-white">{{ $t('pos.add_customer_title', 'إضافة عميل جديد') }}</h3>
-          <a href="/" class="w-10 h-10 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-emerald-600 hover:border-emerald-200 transition">
-            <svg class="w-6 h-6 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-          </a>
-        </div>
-        <div class="p-6">
+    <v-dialog v-model="showAddCustomerModal" max-width="500">
+      <v-card class="rounded-xl">
+        <v-card-title class="bg-gray-50 dark:bg-gray-900/50 flex justify-between items-center py-4 border-b border-gray-100 dark:border-gray-700">
+          <span class="text-lg font-black">{{ $t('pos.add_customer_title', 'إضافة عميل جديد') }}</span>
+          <v-btn icon="mdi-close" variant="text" @click="showAddCustomerModal = false"></v-btn>
+        </v-card-title>
+        <v-card-text class="pt-6">
           <form @submit.prevent="quickAddCustomer" class="space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">{{ $t('crm.full_name', 'الاسم الكامل') }}</label>
-              <input v-model="customerForm.name" type="text" required class="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-bold bg-gray-50 dark:bg-gray-900 focus:bg-white dark:bg-gray-800 transition-colors">
-            </div>
+            <v-text-field
+              v-model="customerForm.name"
+              :label="$t('crm.full_name', 'الاسم الكامل')"
+              required
+              variant="outlined"
+            ></v-text-field>
             <div class="grid grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">{{ $t('crm.phone', 'رقم الهاتف') }}</label>
-                <input v-model="customerForm.phone" type="text" class="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-bold bg-gray-50 dark:bg-gray-900 focus:bg-white dark:bg-gray-800 transition-colors">
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">{{ $t('crm.email', 'البريد الإلكتروني') }}</label>
-                <input v-model="customerForm.email" type="email" class="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-bold bg-gray-50 dark:bg-gray-900 focus:bg-white dark:bg-gray-800 transition-colors">
-              </div>
-            </div>
-            <div class="flex justify-end gap-3 pt-6">
-              <button type="button" @click="showAddCustomerModal = false" class="px-5 py-3 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-600 dark:text-gray-400 font-bold hover:bg-gray-50 dark:bg-gray-900 transition-colors">{{ $t('crm.cancel', 'إلغاء') }}</button>
-              <button type="submit" class="px-5 py-3 bg-emerald-500 text-white rounded-xl font-black hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 transition-all">{{ $t('crm.save_customer', 'حفظ العميل') }}</button>
+              <v-text-field
+                v-model="customerForm.phone"
+                :label="$t('crm.phone', 'رقم الهاتف')"
+                variant="outlined"
+              ></v-text-field>
+              <v-text-field
+                v-model="customerForm.email"
+                type="email"
+                :label="$t('crm.email', 'البريد الإلكتروني')"
+                variant="outlined"
+              ></v-text-field>
             </div>
           </form>
-        </div>
-      </div>
-    </div>
+        </v-card-text>
+        <v-card-actions class="p-4 pt-0">
+          <v-spacer></v-spacer>
+          <v-btn variant="text" @click="showAddCustomerModal = false" class="font-bold">
+            {{ $t('crm.cancel', 'إلغاء') }}
+          </v-btn>
+          <v-btn color="success" variant="flat" @click="quickAddCustomer" class="font-black px-6">
+            {{ $t('crm.save_customer', 'حفظ العميل') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
   </div>
 </template>

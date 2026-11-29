@@ -10,68 +10,100 @@
       </div>
 
       <div v-if="loading" class="flex justify-center p-12">
-        <svg class="animate-spin h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+        <v-progress-circular indeterminate color="indigo" size="64"></v-progress-circular>
       </div>
 
-      <div v-else class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+      <v-card v-else class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden" elevation="0">
+        <v-table hover>
           <thead class="bg-gray-50 dark:bg-gray-900">
             <tr>
-              <th class="px-6 py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('hr.device') }}</th>
-              <th class="px-6 py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('hr.fingerprint_id') }}</th>
-              <th class="px-6 py-4 text-start text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('hr.record_time') }}</th>
-              <th class="px-6 py-4 text-end text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('debts.actions') }}</th>
+              <th class="text-left text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('hr.device') }}</th>
+              <th class="text-left text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('hr.fingerprint_id') }}</th>
+              <th class="text-left text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('hr.record_time') }}</th>
+              <th class="text-right text-xs font-black text-gray-500 dark:text-gray-400 uppercase">{{ $t('debts.actions') }}</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+          <tbody>
             <tr v-for="log in logs" :key="log._id">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">{{ log.deviceId?.deviceName || 'Unknown' }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white font-bold">#{{ log.deviceEmployeeNumber }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              <td class="whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">{{ log.deviceId?.deviceName || 'Unknown' }}</td>
+              <td class="whitespace-nowrap text-sm text-gray-900 dark:text-white font-bold">#{{ log.deviceEmployeeNumber }}</td>
+              <td class="whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                 {{ new Date(log.recordTime).toLocaleString() }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-end space-x-2 space-x-reverse">
-                <button @click="openLinkModal(log)" class="text-indigo-600 hover:text-indigo-900 font-bold text-sm bg-indigo-50 px-4 py-2 rounded-lg">{{ $t('hr.link_employee') }}</button>
+              <td class="whitespace-nowrap text-right space-x-2 space-x-reverse">
+                <v-btn
+                  variant="flat"
+                  color="indigo-lighten-5"
+                  class="text-indigo-darken-3 font-weight-bold rounded-lg"
+                  @click="openLinkModal(log)"
+                >
+                  {{ $t('hr.link_employee') }}
+                </v-btn>
               </td>
             </tr>
             <tr v-if="logs.length === 0">
               <td colspan="4" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400 font-bold">{{ $t('hr.no_pending') }}</td>
             </tr>
           </tbody>
-        </table>
-      </div>
+        </v-table>
+      </v-card>
 
-      <div v-if="showModal" class="fixed inset-0 bg-gray-900/50 flex items-center justify-center p-4 z-50">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden text-start rtl:text-right" :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'">
-          <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
+      <v-dialog v-model="showModal" max-width="450px" :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'">
+        <v-card class="rounded-2xl shadow-xl w-full text-start" :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'">
+          <v-card-title class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
             <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ $t('hr.link_title') }}</h3>
-            <button @click="showModal = false" class="text-gray-400 hover:text-gray-600 dark:text-gray-400">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-          </div>
-          <form @submit.prevent="linkEmployee" class="p-6 space-y-4">
-            <div>
+            <v-btn icon="mdi-close" variant="text" size="small" @click="showModal = false" color="grey-darken-1"></v-btn>
+          </v-card-title>
+          
+          <v-form @submit.prevent="linkEmployee">
+            <v-card-text class="p-6 space-y-4 pt-6">
               <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
                 {{ $t('hr.link_desc').replace('{id}', selectedLog?.deviceEmployeeNumber) }}
               </p>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('hr.select_employee_label') }}</label>
-              <select v-model="selectedEmployeeId" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                <option value="" disabled>{{ $t('hr.select_employee_default') }}</option>
-                <option v-for="emp in employees" :key="emp._id" :value="emp._id">
-                  {{ emp.name }} ({{ emp.position || 'بدون منصب' }})
-                </option>
-              </select>
-            </div>
+              
+              <v-select
+                v-model="selectedEmployeeId"
+                :items="employees"
+                item-title="name"
+                item-value="_id"
+                :label="$t('hr.select_employee_label')"
+                required
+                variant="outlined"
+                color="indigo"
+                density="comfortable"
+              >
+                <template v-slot:item="{ props, item }">
+                  <v-list-item v-bind="props" :title="`${item.raw.name} (${item.raw.position || 'بدون منصب'})`"></v-list-item>
+                </template>
+                <template v-slot:selection="{ item }">
+                  {{ item.raw.name }} ({{ item.raw.position || 'بدون منصب' }})
+                </template>
+              </v-select>
+            </v-card-text>
             
-            <div class="pt-4 flex justify-end gap-3 rtl:space-x-reverse" :dir="$i18n.locale === 'ar' ? 'ltr' : 'rtl'">
-              <button type="submit" :disabled="saving" class="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold">
+            <v-card-actions class="px-6 py-4 flex justify-end gap-3 rtl:space-x-reverse" :dir="$i18n.locale === 'ar' ? 'ltr' : 'rtl'">
+              <v-btn
+                type="submit"
+                :loading="saving"
+                :disabled="saving"
+                color="indigo-darken-1"
+                variant="flat"
+                class="rounded-xl font-weight-bold"
+              >
                 {{ saving ? $t('hr.linking') : $t('hr.confirm_link') }}
-              </button>
-              <button type="button" @click="showModal = false" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl font-medium text-gray-700 dark:text-gray-300">{{ $t('common.cancel') }}</button>
-            </div>
-          </form>
-        </div>
-      </div>
+              </v-btn>
+              <v-btn
+                variant="outlined"
+                color="grey-darken-1"
+                class="rounded-xl font-weight-medium"
+                @click="showModal = false"
+              >
+                {{ $t('common.cancel') }}
+              </v-btn>
+            </v-card-actions>
+          </v-form>
+        </v-card>
+      </v-dialog>
 
     </div>
   </div>

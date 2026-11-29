@@ -12,30 +12,30 @@
         
         <!-- Stats Badges -->
         <div class="flex flex-row flex-nowrap gap-2 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0 shrink-0">
-          <div class="flex-none px-3 py-2 bg-emerald-50/80 text-emerald-600 border border-emerald-100 rounded-xl flex items-center justify-start gap-2 whitespace-nowrap">
-            <span class="text-[10px] font-black uppercase tracking-wider opacity-80">{{ $t('checks.collected_total', 'إجمالي المحصل') }}</span>
+          <v-chip color="success" variant="tonal" class="flex-none font-black">
+            <span class="text-[10px] font-black uppercase tracking-wider opacity-80 me-2">{{ $t('checks.collected_total', 'إجمالي المحصل') }}</span>
             <span class="text-base font-black">{{ collectedTotal.toFixed(2) }} ريال</span>
-          </div>
-          <div class="flex-none px-3 py-2 bg-amber-50/80 text-amber-600 border border-amber-100 rounded-xl flex items-center justify-start gap-2 whitespace-nowrap">
-            <span class="text-[10px] font-black uppercase tracking-wider opacity-80">{{ $t('checks.pending_checks', 'شيكات تحت التحصيل') }}</span>
+          </v-chip>
+          <v-chip color="warning" variant="tonal" class="flex-none font-black">
+            <span class="text-[10px] font-black uppercase tracking-wider opacity-80 me-2">{{ $t('checks.pending_checks', 'شيكات تحت التحصيل') }}</span>
             <span class="text-base font-black">{{ pendingCount }}</span>
-          </div>
-          <div class="flex-none px-3 py-2 bg-rose-50/80 text-rose-600 border border-rose-100 rounded-xl flex items-center justify-start gap-2 whitespace-nowrap">
-            <span class="text-[10px] font-black uppercase tracking-wider opacity-80">{{ $t('checks.bounced_count', 'شيكات مرتجعة') }}</span>
+          </v-chip>
+          <v-chip color="error" variant="tonal" class="flex-none font-black">
+            <span class="text-[10px] font-black uppercase tracking-wider opacity-80 me-2">{{ $t('checks.bounced_count', 'شيكات مرتجعة') }}</span>
             <span class="text-base font-black">{{ bouncedCount }}</span>
-          </div>
+          </v-chip>
         </div>
       </div>
 
       <!-- Main Card with Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col">
+      <v-card rounded="xl" variant="outlined" class="overflow-hidden flex flex-col">
         
         <div v-if="loading" class="flex justify-center p-12">
-          <svg class="animate-spin h-8 w-8 text-emerald-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <v-progress-circular indeterminate color="success" size="40" />
         </div>
 
         <div v-else class="flex-1 overflow-x-auto">
-          <table class="w-full text-sm text-center">
+          <v-table hover class="w-full text-sm text-center">
             <thead class="text-xs text-gray-500 dark:text-gray-400 font-bold bg-gray-50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-700">
               <tr>
                 <th scope="col" class="px-6 py-5">{{ $t('checks.customer_name') }}</th>
@@ -69,18 +69,18 @@
                   {{ new Date(check.dueDate).toLocaleDateString() }}
                 </td>
                 <td class="px-6 py-5">
-                  <span v-if="check.status === 'Pending'" class="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-100 text-[10px] font-black rounded-full uppercase tracking-wider">{{ $t('checks.pending', 'تحت التحصيل') }}</span>
-                  <span v-else-if="check.status === 'Collected'" class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] font-black rounded-full uppercase tracking-wider">{{ $t('checks.collected', 'مُحصل') }}</span>
-                  <span v-else class="px-3 py-1 bg-rose-50 text-rose-600 border border-rose-100 text-[10px] font-black rounded-full uppercase tracking-wider">{{ $t('checks.bounced', 'مرتجع') }}</span>
+                  <v-chip v-if="check.status === 'Pending'" color="warning" variant="tonal" size="small" class="text-[10px] font-black uppercase tracking-wider">{{ $t('checks.pending', 'تحت التحصيل') }}</v-chip>
+                  <v-chip v-else-if="check.status === 'Collected'" color="success" variant="tonal" size="small" class="text-[10px] font-black uppercase tracking-wider">{{ $t('checks.collected', 'مُحصل') }}</v-chip>
+                  <v-chip v-else color="error" variant="tonal" size="small" class="text-[10px] font-black uppercase tracking-wider">{{ $t('checks.bounced', 'مرتجع') }}</v-chip>
                 </td>
                 <td class="px-6 py-5">
                   <div class="flex items-center justify-center gap-2" v-if="check.status === 'Pending'">
-                    <button @click="updateStatus(check._id, 'Collected')" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 text-xs font-black rounded-xl transition-colors shadow-sm">
+                    <v-btn @click="updateStatus(check._id, 'Collected')" color="success" variant="tonal" size="small" rounded="xl" class="text-xs font-black">
                       {{ $t('checks.mark_collected', 'تحصيل') }}
-                    </button>
-                    <button @click="updateStatus(check._id, 'Bounced')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-black rounded-xl transition-colors shadow-sm">
+                    </v-btn>
+                    <v-btn @click="updateStatus(check._id, 'Bounced')" color="error" variant="tonal" size="small" rounded="xl" class="text-xs font-black">
                       {{ $t('checks.mark_bounced', 'مرتجع') }}
-                    </button>
+                    </v-btn>
                   </div>
                   <div v-else class="text-gray-400 font-bold text-xs">-</div>
                 </td>
@@ -95,20 +95,20 @@
                 </td>
               </tr>
             </tbody>
-          </table>
+          </v-table>
         </div>
 
         <!-- Pagination -->
         <div class="p-4 border-t border-gray-50 flex items-center justify-start gap-2 bg-white dark:bg-gray-800">
-          <button class="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-700 transition-colors">
+          <v-btn icon variant="outlined" size="small" rounded="full" class="text-gray-400">
             <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-          </button>
-          <button class="w-8 h-8 rounded-full flex items-center justify-center text-emerald-600 font-black border border-emerald-500 bg-emerald-50">1</button>
-          <button class="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-700 transition-colors">
+          </v-btn>
+          <v-btn icon variant="tonal" size="small" rounded="full" color="success" class="font-black">1</v-btn>
+          <v-btn icon variant="outlined" size="small" rounded="full" class="text-gray-400">
             <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </button>
+          </v-btn>
         </div>
-      </div>
+      </v-card>
     </div>
   </div>
 </template>

@@ -7,73 +7,70 @@
           <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('employees.description') }}</p>
         </div>
         <div class="flex flex-row flex-nowrap gap-2 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0 shrink-0">
-          <div class="flex rounded-xl bg-gray-200/50 dark:bg-gray-800 p-1 me-2 shrink-0">
-            <button @click="filterStatus = 'all'" :class="[filterStatus === 'all' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300', 'px-3 py-1.5 rounded-lg text-sm font-bold transition-all']">{{ $t('employees.all') }}</button>
-            <button @click="filterStatus = 'active'" :class="[filterStatus === 'active' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300', 'px-3 py-1.5 rounded-lg text-sm font-bold transition-all']">{{ $t('employees.active') }}</button>
-            <button @click="filterStatus = 'inactive'" :class="[filterStatus === 'inactive' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300', 'px-3 py-1.5 rounded-lg text-sm font-bold transition-all']">{{ $t('employees.inactive') }}</button>
-          </div>
-          <button @click="openAddModal" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all flex items-center">
-            <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          <v-btn-toggle v-model="filterStatus" mandatory class="me-2" density="comfortable" rounded="lg" color="indigo-darken-1">
+            <v-btn value="all" variant="text" size="small">{{ $t('employees.all') }}</v-btn>
+            <v-btn value="active" variant="text" size="small">{{ $t('employees.active') }}</v-btn>
+            <v-btn value="inactive" variant="text" size="small">{{ $t('employees.inactive') }}</v-btn>
+          </v-btn-toggle>
+          <v-btn @click="openAddModal" color="indigo-darken-1" prepend-icon="mdi-plus" class="shadow-lg shadow-indigo-200">
             {{ $t('employees.add_employee') }}
-          </button>
+          </v-btn>
         </div>
       </div>
 
       <!-- Employees Table -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-900">
-              <tr>
-                <th class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.employee') }}</th>
-                <th class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.job_department') }}</th>
-                <th class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.shift') }}</th>
-                <th class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.leave_balances') }}</th>
-                <th class="px-6 py-4 text-end text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.actions') }}</th>
-              </tr>
-            </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
-              <tr v-for="emp in paginatedEmployees" :key="emp._id" class="hover:bg-gray-50 dark:bg-gray-900 transition-colors">
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="flex items-center">
-                    <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold me-3">
-                      {{ emp.name ? emp.name.charAt(0) : '?' }}
+      <v-card rounded="xl" elevation="0" border>
+        <v-table hover>
+          <thead>
+            <tr>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.employee') }}</th>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.job_department') }}</th>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.shift') }}</th>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.leave_balances') }}</th>
+              <th class="text-end text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('employees.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="emp in paginatedEmployees" :key="emp._id">
+              <td>
+                <div class="flex items-center py-2">
+                  <v-avatar color="indigo-lighten-4" size="40" class="me-3">
+                    <span class="text-indigo-700 font-bold">{{ emp.name ? emp.name.charAt(0) : '?' }}</span>
+                  </v-avatar>
+                  <div>
+                    <div class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                      {{ emp.name }}
+                      <v-chip v-if="emp.isActive !== false" color="green" size="x-small" variant="tonal" label>{{ $t('employees.active_status') }}</v-chip>
+                      <v-chip v-else color="grey" size="x-small" variant="tonal" label>{{ $t('employees.inactive_status') }}</v-chip>
                     </div>
-                    <div>
-                      <div class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                        {{ emp.name }}
-                        <span v-if="emp.isActive !== false" class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">{{ $t('employees.active_status') }}</span>
-                        <span v-else class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">{{ $t('employees.inactive_status') }}</span>
-                      </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">{{ emp.nationalId || $t('employees.no_id') }} • #{{ emp.employeeNumber || 'N/A' }}</div>
-                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">{{ emp.nationalId || $t('employees.no_id') }} • #{{ emp.employeeNumber || 'N/A' }}</div>
                   </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm text-gray-900 dark:text-white font-bold">{{ emp.jobTitleId?.name || emp.position || $t('employees.unassigned_job') }}</div>
-                  <div class="text-xs text-indigo-600">{{ emp.departmentId?.name || $t('employees.unassigned_dept') }}</div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm text-gray-900 dark:text-white">{{ emp.shiftId?.name || $t('employees.no_shift') }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400" v-if="emp.shiftId">{{ emp.shiftId.startTime }} - {{ emp.shiftId.endTime }}</div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-xs text-gray-700 dark:text-gray-300">{{ $t('employees.annual') }} <span class="font-bold">{{ emp.annualLeaveBalance }}</span> {{ $t('employees.days') }}</div>
-                  <div class="text-xs text-gray-700 dark:text-gray-300">{{ $t('employees.sick') }} <span class="font-bold">{{ emp.sickLeaveBalance }}</span> {{ $t('employees.days') }}</div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
-              <div class="flex items-center justify-end gap-2">
-                  <button @click="openEditModal(emp)" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition-colors">{{ $t('employees.profile') }}</button>
-                  <button @click="deleteEmployee(emp._id)" class="text-red-600 hover:text-red-900 bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition-colors">{{ $t('employees.delete') }}</button>
                 </div>
-            </td>
-              </tr>
-              <tr v-if="employees.length === 0">
-                <td colspan="5" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-gray-400">{{ $t('employees.no_employees_found') }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              </td>
+              <td>
+                <div class="text-sm text-gray-900 dark:text-white font-bold">{{ emp.jobTitleId?.name || emp.position || $t('employees.unassigned_job') }}</div>
+                <div class="text-xs text-indigo-600">{{ emp.departmentId?.name || $t('employees.unassigned_dept') }}</div>
+              </td>
+              <td>
+                <div class="text-sm text-gray-900 dark:text-white">{{ emp.shiftId?.name || $t('employees.no_shift') }}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400" v-if="emp.shiftId">{{ emp.shiftId.startTime }} - {{ emp.shiftId.endTime }}</div>
+              </td>
+              <td>
+                <div class="text-xs text-gray-700 dark:text-gray-300">{{ $t('employees.annual') }} <span class="font-bold">{{ emp.annualLeaveBalance }}</span> {{ $t('employees.days') }}</div>
+                <div class="text-xs text-gray-700 dark:text-gray-300">{{ $t('employees.sick') }} <span class="font-bold">{{ emp.sickLeaveBalance }}</span> {{ $t('employees.days') }}</div>
+              </td>
+              <td class="text-end">
+                <div class="flex items-center justify-end gap-2">
+                  <v-btn @click="openEditModal(emp)" color="indigo-darken-1" variant="tonal" size="small">{{ $t('employees.profile') }}</v-btn>
+                  <v-btn @click="deleteEmployee(emp._id)" color="red" variant="tonal" size="small">{{ $t('employees.delete') }}</v-btn>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="employees.length === 0">
+              <td colspan="5" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-gray-400">{{ $t('employees.no_employees_found') }}</td>
+            </tr>
+          </tbody>
+        </v-table>
         <!-- Pagination -->
         <Pagination 
           v-if="employees.length > 0"
@@ -81,77 +78,49 @@
           :itemsPerPage="itemsPerPage"
           v-model:currentPage="currentPage" 
         />
-      </div>
+      </v-card>
 
       <!-- Add/Edit Employee Modal -->
-      <div v-if="showModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl text-start overflow-hidden shadow-2xl w-full max-w-3xl border border-gray-100 dark:border-gray-700 flex flex-col max-h-[90vh]">
-          
-          <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
-            <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ isEditing ? $t('employees.edit_hr_profile') : $t('employees.new_employee_profile') }}</h3>
-            <button @click="showModal = false" class="text-gray-400 hover:text-gray-500 dark:text-gray-400"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
-          </div>
+      <v-dialog v-model="showModal" max-width="900" scrollable>
+        <v-card rounded="xl">
+          <v-card-title class="flex justify-between items-center bg-gray-50 dark:bg-gray-900 px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+            <span class="text-xl font-bold">{{ isEditing ? $t('employees.edit_hr_profile') : $t('employees.new_employee_profile') }}</span>
+            <v-btn icon="mdi-close" variant="text" size="small" @click="showModal = false" />
+          </v-card-title>
 
           <!-- Tabs -->
-          <div class="border-b border-gray-100 dark:border-gray-700 px-6">
-            <nav class="-mb-px flex gap-8">
-              <button @click="activeModalTab = 'personal'" :class="[activeModalTab === 'personal' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:border-gray-600', 'whitespace-nowrap py-3 px-1 border-b-2 font-bold text-sm transition-colors']">{{ $t('employees.personal_info') }}</button>
-              <button @click="activeModalTab = 'job'" :class="[activeModalTab === 'job' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:border-gray-600', 'whitespace-nowrap py-3 px-1 border-b-2 font-bold text-sm transition-colors']">{{ $t('employees.job_shift') }}</button>
-              <button @click="activeModalTab = 'leaves'" :class="[activeModalTab === 'leaves' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:border-gray-600', 'whitespace-nowrap py-3 px-1 border-b-2 font-bold text-sm transition-colors']">{{ $t('employees.leave_balances') }}</button>
-            </nav>
-          </div>
+          <v-tabs v-model="activeModalTab" color="indigo-darken-1" class="px-2">
+            <v-tab value="personal">{{ $t('employees.personal_info') }}</v-tab>
+            <v-tab value="job">{{ $t('employees.job_shift') }}</v-tab>
+            <v-tab value="leaves">{{ $t('employees.leave_balances') }}</v-tab>
+          </v-tabs>
+          <v-divider />
 
           <form @submit.prevent="saveEmployee" class="flex flex-col flex-1 overflow-hidden">
-            <div class="bg-white dark:bg-gray-800 px-6 py-6 overflow-y-auto flex-1">
-              
+            <v-card-text class="overflow-y-auto" style="max-height: 60vh;">
+
               <!-- Personal Tab -->
               <div v-if="activeModalTab === 'personal'" class="space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.full_name') }}</label>
-                    <input v-model="form.name" type="text" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.national_id') }}</label>
-                    <input v-model="form.nationalId" type="text" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.employee_number') }} (رقم البصمة)</label>
-                    <input v-model="form.employeeNumber" type="text" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
+                  <v-text-field v-model="form.name" :label="$t('employees.full_name')" variant="outlined" density="comfortable" :rules="[v => !!v || 'Required']" />
+                  <v-text-field v-model="form.nationalId" :label="$t('employees.national_id')" variant="outlined" density="comfortable" />
+                  <v-text-field v-model="form.employeeNumber" :label="$t('employees.employee_number') + ' (رقم البصمة)'" variant="outlined" density="comfortable" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.email') }}</label>
-                    <input v-model="form.email" type="email" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.phone') }}</label>
-                    <input v-model="form.phone" type="text" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
+                  <v-text-field v-model="form.email" :label="$t('employees.email')" type="email" variant="outlined" density="comfortable" :rules="[v => !!v || 'Required']" />
+                  <v-text-field v-model="form.phone" :label="$t('employees.phone')" variant="outlined" density="comfortable" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.gender') }}</label>
-                    <select v-model="form.gender" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option value="Male">{{ $t('employees.male') }}</option>
-                      <option value="Female">{{ $t('employees.female') }}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.birth_date') }}</label>
-                    <input v-model="form.birthDate" type="date" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
+                  <v-select v-model="form.gender" :label="$t('employees.gender')" :items="[{ title: $t('employees.male'), value: 'Male' }, { title: $t('employees.female'), value: 'Female' }]" variant="outlined" density="comfortable" />
+                  <v-text-field v-model="form.birthDate" :label="$t('employees.birth_date')" type="date" variant="outlined" density="comfortable" />
                 </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.address') }}</label>
-                  <textarea v-model="form.address" rows="2" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
-                </div>
+                <v-textarea v-model="form.address" :label="$t('employees.address')" rows="2" variant="outlined" density="comfortable" />
+
                 <h4 class="text-sm font-bold text-gray-900 dark:text-white border-b pb-1 mt-4">{{ $t('employees.emergency_contact') }}</h4>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <input v-model="form.emergencyContact.name" type="text" :placeholder="$t('employees.name')" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 text-sm">
-                  <input v-model="form.emergencyContact.phone" type="text" :placeholder="$t('employees.phone')" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 text-sm">
-                  <input v-model="form.emergencyContact.relationship" type="text" :placeholder="$t('employees.relationship')" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 text-sm">
+                  <v-text-field v-model="form.emergencyContact.name" :placeholder="$t('employees.name')" variant="outlined" density="comfortable" />
+                  <v-text-field v-model="form.emergencyContact.phone" :placeholder="$t('employees.phone')" variant="outlined" density="comfortable" />
+                  <v-text-field v-model="form.emergencyContact.relationship" :placeholder="$t('employees.relationship')" variant="outlined" density="comfortable" />
                 </div>
               </div>
 
@@ -162,139 +131,78 @@
                     <h4 class="text-sm font-bold text-gray-900 dark:text-white">{{ $t('employees.is_working') }}</h4>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('employees.is_working_note') }}</p>
                   </div>
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" v-model="form.isActive" class="sr-only peer">
-                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-green-500"></div>
-                  </label>
+                  <v-switch v-model="form.isActive" color="green" hide-details density="comfortable" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.job_position') }}</label>
-                    <select v-model="form.jobTitleId" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option :value="null">{{ $t('employees.unassigned') }}</option>
-                      <option v-for="j in jobTitles" :key="j._id" :value="j._id">{{ j.name }}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.department') }}</label>
-                    <select v-model="form.departmentId" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option :value="null">{{ $t('employees.unassigned') }}</option>
-                      <option v-for="d in departments" :key="d._id" :value="d._id">{{ d.name }}</option>
-                    </select>
-                  </div>
+                  <v-select v-model="form.jobTitleId" :label="$t('employees.job_position')" :items="jobTitles" item-title="name" item-value="_id" variant="outlined" density="comfortable" clearable :placeholder="$t('employees.unassigned')" />
+                  <v-select v-model="form.departmentId" :label="$t('employees.department')" :items="departments" item-title="name" item-value="_id" variant="outlined" density="comfortable" clearable :placeholder="$t('employees.unassigned')" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.working_shift') }}</label>
-                    <select v-model="form.shiftId" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option :value="null">{{ $t('employees.default_flexible') }}</option>
-                      <option v-for="s in shifts" :key="s._id" :value="s._id">{{ s.name }} ({{ s.startTime }}-{{ s.endTime }})</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.join_date') }}</label>
-                    <input v-model="form.joinedAt" type="date" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
+                  <v-select v-model="form.shiftId" :label="$t('employees.working_shift')" :items="shifts" :item-title="s => `${s.name} (${s.startTime}-${s.endTime})`" item-value="_id" variant="outlined" density="comfortable" clearable :placeholder="$t('employees.default_flexible')" />
+                  <v-text-field v-model="form.joinedAt" :label="$t('employees.join_date')" type="date" variant="outlined" density="comfortable" />
                 </div>
-                
+
                 <h4 class="text-sm font-bold text-gray-900 dark:text-white border-b pb-1 mt-6">{{ $t('employees.payroll_details') }}</h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.basic_salary') }}</label>
-                    <input v-model="form.basicSalary" type="number" step="0.01" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.monthly_allowance') }} (Legacy)</label>
-                    <input v-model="form.allowance" type="number" step="0.01" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
+                  <v-text-field v-model="form.basicSalary" :label="$t('employees.basic_salary')" type="number" step="0.01" variant="outlined" density="comfortable" :rules="[v => !!v || 'Required']" />
+                  <v-text-field v-model="form.allowance" :label="$t('employees.monthly_allowance') + ' (Legacy)'" type="number" step="0.01" variant="outlined" density="comfortable" />
                 </div>
 
                 <h4 class="text-sm font-bold text-gray-900 dark:text-white border-b pb-1 mt-6">{{ $t('employees.bank_details') }}</h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.bank_name') }}</label>
-                    <input v-model="form.bankDetails.bankName" type="text" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.iban') }}</label>
-                    <input v-model="form.bankDetails.iban" type="text" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
+                  <v-text-field v-model="form.bankDetails.bankName" :label="$t('employees.bank_name')" variant="outlined" density="comfortable" />
+                  <v-text-field v-model="form.bankDetails.iban" :label="$t('employees.iban')" variant="outlined" density="comfortable" />
                 </div>
 
                 <h4 class="text-sm font-bold text-gray-900 dark:text-white border-b pb-1 mt-6 flex justify-between items-center">
                   {{ $t('employees.allowances') }}
-                  <button type="button" @click="addAllowance" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">{{ $t('employees.add_allowance') }}</button>
+                  <v-btn variant="text" color="indigo-darken-1" size="small" @click="addAllowance">{{ $t('employees.add_allowance') }}</v-btn>
                 </h4>
                 <div class="space-y-2 mt-3">
                   <div v-for="(allowance, idx) in form.assignedAllowances" :key="idx" class="flex gap-2 items-center bg-gray-50 dark:bg-gray-700 p-2 rounded-lg">
-                    <select v-model="allowance.allowanceTypeId" @change="updateAllowanceName(idx)" class="flex-1 border border-gray-300 dark:border-gray-600 rounded-lg py-1.5 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option :value="null">{{ $t('employees.select_allowance') }}</option>
-                      <option v-for="type in allowanceTypes" :key="type._id" :value="type._id">{{ type.name }}</option>
-                    </select>
-                    <input v-model="allowance.amount" type="number" step="0.01" :placeholder="$t('employees.amount')" class="w-24 border border-gray-300 dark:border-gray-600 rounded-lg py-1.5 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                    <button type="button" @click="removeAllowance(idx)" class="text-red-500 hover:text-red-700 p-1">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                    </button>
+                    <v-select v-model="allowance.allowanceTypeId" @update:modelValue="updateAllowanceName(idx)" :items="allowanceTypes" item-title="name" item-value="_id" :placeholder="$t('employees.select_allowance')" variant="outlined" density="compact" class="flex-1" hide-details />
+                    <v-text-field v-model="allowance.amount" type="number" step="0.01" :placeholder="$t('employees.amount')" variant="outlined" density="compact" class="w-24" hide-details />
+                    <v-btn icon="mdi-delete" variant="text" color="red" size="small" @click="removeAllowance(idx)" />
                   </div>
                   <div v-if="form.assignedAllowances.length === 0" class="text-xs text-gray-500 text-center py-2">No allowances assigned</div>
                 </div>
 
                 <h4 class="text-sm font-bold text-gray-900 dark:text-white border-b pb-1 mt-6">{{ $t('employees.delegation') }}</h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.delegate_to') }}</label>
-                    <select v-model="form.delegatedTo" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option :value="null">{{ $t('employees.no_delegation') }}</option>
-                      <option v-for="emp in employees" :key="emp._id" :value="emp._id">{{ emp.name }}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.delegation_end') }}</label>
-                    <input v-model="form.delegationEnd" type="date" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
+                  <v-select v-model="form.delegatedTo" :label="$t('employees.delegate_to')" :items="employees" item-title="name" item-value="_id" variant="outlined" density="comfortable" clearable :placeholder="$t('employees.no_delegation')" />
+                  <v-text-field v-model="form.delegationEnd" :label="$t('employees.delegation_end')" type="date" variant="outlined" density="comfortable" />
                 </div>
 
                 <h4 class="text-sm font-bold text-gray-900 dark:text-white border-b pb-1 mt-6">{{ $t('employees.system_user') }}</h4>
                 <div class="mt-2">
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.link_system_user') }}</label>
-                  <select v-model="form.userId" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                    <option :value="null">{{ $t('employees.no_linked_user') }}</option>
-                    <option v-for="u in users" :key="u._id" :value="u._id">{{ u.name }} ({{ u.email }})</option>
-                  </select>
+                  <v-select v-model="form.userId" :label="$t('employees.link_system_user')" :items="users" :item-title="u => `${u.name} (${u.email})`" item-value="_id" variant="outlined" density="comfortable" clearable :placeholder="$t('employees.no_linked_user')" />
                 </div>
               </div>
 
               <!-- Leaves Tab -->
               <div v-if="activeModalTab === 'leaves'" class="space-y-4">
-                <div class="bg-indigo-50 rounded-lg p-4 border border-indigo-100 mb-4">
-                  <p class="text-sm text-indigo-800">
-                    {{ $t('employees.leave_balances_notice') }}
-                  </p>
-                </div>
+                <v-alert type="info" variant="tonal" color="indigo" class="mb-4">
+                  {{ $t('employees.leave_balances_notice') }}
+                </v-alert>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.annual_leave_balance') }}</label>
-                    <input v-model="form.annualLeaveBalance" type="number" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-bold text-indigo-700 text-lg">
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('employees.sick_leave_balance') }}</label>
-                    <input v-model="form.sickLeaveBalance" type="number" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-bold text-red-700 text-lg">
-                  </div>
+                  <v-text-field v-model="form.annualLeaveBalance" :label="$t('employees.annual_leave_balance')" type="number" variant="outlined" density="comfortable" />
+                  <v-text-field v-model="form.sickLeaveBalance" :label="$t('employees.sick_leave_balance')" type="number" variant="outlined" density="comfortable" />
                 </div>
               </div>
 
-            </div>
-            <div class="bg-gray-50 dark:bg-gray-900 px-6 py-4 flex flex-row-reverse border-t border-gray-100 dark:border-gray-700 flex-shrink-0 gap-3">
-              <button type="submit" class="inline-flex justify-center rounded-lg px-6 py-2.5 bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 shadow-sm ms-3">
+            </v-card-text>
+            <v-divider />
+            <v-card-actions class="bg-gray-50 dark:bg-gray-900 px-6 py-4 flex flex-row-reverse gap-3">
+              <v-btn type="submit" color="indigo-darken-1" variant="elevated">
                 {{ isEditing ? $t('employees.save_profile') : $t('employees.add_employee') }}
-              </button>
-              <button type="button" @click="showModal = false" class="inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 px-6 py-2.5 bg-white dark:bg-gray-800 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-900 shadow-sm">
+              </v-btn>
+              <v-btn variant="outlined" @click="showModal = false">
                 {{ $t('employees.cancel') }}
-              </button>
-            </div>
+              </v-btn>
+            </v-card-actions>
           </form>
-        </div>
-      </div>
+        </v-card>
+      </v-dialog>
 
     </div>
   </div>

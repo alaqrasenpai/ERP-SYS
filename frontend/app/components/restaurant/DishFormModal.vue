@@ -1,76 +1,132 @@
 <template>
-  <div v-if="show" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 z-50 print:hidden">
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ form._id ? $t('restaurant.add_dish') : $t('restaurant.add_dish') }}</h3>
-        <button @click="$emit('close')" class="text-gray-400 hover:text-gray-600 dark:text-gray-400">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-      </div>
-      <div class="p-6">
-        <form @submit.prevent="saveDish" class="space-y-4">
+  <v-dialog :model-value="show" persistent max-width="800px" @update:model-value="!$event && $emit('close')" class="print:hidden">
+    <v-card class="rounded-2xl">
+      <v-card-title class="d-flex justify-space-between align-center px-6 py-4 border-b border-gray-100 bg-gray-50 dark:bg-gray-900 dark:border-gray-700">
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white m-0">{{ form._id ? $t('restaurant.add_dish') : $t('restaurant.add_dish') }}</h3>
+        <v-btn icon="mdi-close" variant="text" size="small" @click="$emit('close')" color="grey"></v-btn>
+      </v-card-title>
+      
+      <v-card-text class="p-6">
+        <v-form @submit.prevent="saveDish" class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('restaurant.dish_name_ar') }}</label>
-              <input v-model="form.nameAr" type="text" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500" dir="rtl">
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('restaurant.dish_name_en') }}</label>
-              <input v-model="form.nameEn" type="text" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
-            </div>
+            <v-text-field
+              v-model="form.nameAr"
+              :label="$t('restaurant.dish_name_ar')"
+              required
+              variant="outlined"
+              density="comfortable"
+              dir="rtl"
+            ></v-text-field>
+            <v-text-field
+              v-model="form.nameEn"
+              :label="$t('restaurant.dish_name_en')"
+              required
+              variant="outlined"
+              density="comfortable"
+            ></v-text-field>
           </div>
+          
           <div class="grid grid-cols-3 gap-4">
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('restaurant.price') }}</label>
-              <input v-model="form.price" type="number" min="0" step="0.01" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
+            <v-text-field
+              v-model.number="form.price"
+              type="number"
+              min="0"
+              step="0.01"
+              :label="$t('restaurant.price')"
+              required
+              variant="outlined"
+              density="comfortable"
+            ></v-text-field>
+            
+            <div v-if="categories && categories.length > 0">
+              <v-select
+                v-model="form.categoryEn"
+                :items="categories"
+                item-title="nameEn"
+                item-value="nameEn"
+                :label="$t('restaurant.category_en')"
+                required
+                variant="outlined"
+                density="comfortable"
+                @update:model-value="syncCategory"
+              ></v-select>
             </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('restaurant.category_en') }}</label>
-              <select v-if="categories && categories.length > 0" v-model="form.categoryEn" @change="syncCategory" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
-                <option value="" disabled>{{ $t('restaurant.category_en') }}</option>
-                <option v-for="cat in categories" :key="cat._id" :value="cat.nameEn">{{ cat.nameEn }}</option>
-              </select>
-              <div v-else class="w-full px-3 py-2 border border-red-300 bg-red-50 text-red-600 rounded-xl text-xs font-bold flex items-center">
-                <svg class="w-4 h-4 me-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                يرجى إنشاء (فئات) للمنيو أولاً
-              </div>
+            <div v-else class="w-full px-3 py-2 border border-red-300 bg-red-50 text-red-600 rounded-xl text-xs font-bold flex items-center h-[48px]">
+              <v-icon icon="mdi-alert-circle" size="small" class="me-1"></v-icon>
+              يرجى إنشاء (فئات) للمنيو أولاً
             </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('restaurant.category_ar') }}</label>
-              <input v-model="form.categoryAr" type="text" readonly required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400" dir="rtl">
-            </div>
+            
+            <v-text-field
+              v-model="form.categoryAr"
+              :label="$t('restaurant.category_ar')"
+              readonly
+              required
+              variant="outlined"
+              density="comfortable"
+              bg-color="grey-lighten-4"
+              dir="rtl"
+            ></v-text-field>
           </div>
+          
           <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('restaurant.dish_desc_ar') }}</label>
-              <textarea v-model="form.descriptionAr" rows="2" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500" dir="rtl"></textarea>
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('restaurant.dish_desc_en') }}</label>
-              <textarea v-model="form.descriptionEn" rows="2" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500"></textarea>
-            </div>
+            <v-textarea
+              v-model="form.descriptionAr"
+              :label="$t('restaurant.dish_desc_ar')"
+              rows="2"
+              variant="outlined"
+              density="comfortable"
+              dir="rtl"
+            ></v-textarea>
+            <v-textarea
+              v-model="form.descriptionEn"
+              :label="$t('restaurant.dish_desc_en')"
+              rows="2"
+              variant="outlined"
+              density="comfortable"
+            ></v-textarea>
           </div>
+          
           <div>
             <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">صورة الوجبة / Image</label>
             <div class="flex items-center gap-3">
-              <img v-if="form.imageUrl" :src="form.imageUrl" class="w-12 h-12 rounded-lg object-cover border border-gray-200 dark:border-gray-700">
+              <v-avatar v-if="form.imageUrl" :image="form.imageUrl" rounded="lg" size="48" class="border border-gray-200"></v-avatar>
               <input type="file" accept="image/*" @change="handleImageUpload" class="w-full text-sm border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1">
             </div>
           </div>
-          <div class="flex items-center gap-2 mt-2">
-            <input type="checkbox" v-model="form.isAvailable" id="isAvailable" class="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4">
-            <label for="isAvailable" class="text-sm font-bold text-gray-700 dark:text-gray-300">{{ $t('restaurant.available') }}</label>
-          </div>
+          
+          <v-checkbox
+            v-model="form.isAvailable"
+            :label="$t('restaurant.available')"
+            color="indigo"
+            density="comfortable"
+            hide-details
+            class="mt-2"
+          ></v-checkbox>
+          
           <div class="flex justify-end gap-3 pt-4 border-t mt-6">
-            <button type="button" @click="$emit('close')" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:bg-gray-900">{{ $t('restaurant.cancel') }}</button>
-            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700" :disabled="saving">
-              {{ saving ? '...' : $t('restaurant.save') }}
-            </button>
+            <v-btn
+              variant="outlined"
+              color="grey-darken-2"
+              class="rounded-xl font-medium px-4 py-2"
+              @click="$emit('close')"
+              height="44"
+            >
+              {{ $t('restaurant.cancel') }}
+            </v-btn>
+            <v-btn
+              type="submit"
+              color="indigo"
+              class="rounded-xl font-bold px-4 py-2 text-white"
+              :loading="saving"
+              height="44"
+            >
+              {{ $t('restaurant.save') }}
+            </v-btn>
           </div>
-        </form>
-      </div>
-    </div>
-  </div>
+        </v-form>
+      </v-card-text>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script setup>

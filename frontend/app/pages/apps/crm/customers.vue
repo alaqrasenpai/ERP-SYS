@@ -1,177 +1,254 @@
 <template>
-  <div class="min-h-screen bg-gray-100 dark:bg-gray-700 p-4 sm:p-8">
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 sm:p-8">
     <div class="max-w-7xl mx-auto space-y-6">
-    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-      <h2 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight truncate">{{ $t('crm.title') }}</h2>
-      <div class="flex flex-row flex-nowrap gap-2 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0 shrink-0">
-        <button @click="openAddModal" class="bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 text-white px-4 py-2 shrink-0 whitespace-nowrap rounded-xl font-bold transition-all shadow-sm flex items-center text-sm">
-          <svg class="w-5 h-5 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-          {{ $t('crm.add_customer') }}
-        </button>
-      </div>
-    </div>
-
-    <!-- Search -->
-    <div class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-      <div class="relative">
-        <div class="absolute inset-y-0 left-0 ps-3 flex items-center pointer-events-none">
-          <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+        <h2 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight truncate">{{ $t('crm.title') }}</h2>
+        <div class="flex flex-row flex-nowrap gap-2 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0 shrink-0">
+          <v-btn
+            @click="openAddModal"
+            color="indigo-darken-1"
+            prepend-icon="mdi-account-plus"
+            class="text-none font-bold shadow-lg shadow-indigo-200"
+            rounded="xl"
+            height="44"
+          >
+            {{ $t('crm.add_customer') }}
+          </v-btn>
         </div>
-        <input v-model="searchQuery" type="text" class="block w-full ps-10 pe-3 py-2.5 border border-gray-300 dark:border-gray-600 rounded-xl leading-5 bg-gray-50 dark:bg-gray-900 placeholder-gray-500 focus:outline-none focus:bg-white dark:bg-gray-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-all" :placeholder="$t('crm.search_placeholder')">
       </div>
-    </div>
 
-    <!-- Customers Grid -->
-    <div v-if="loading" class="flex justify-center p-12">
-      <svg class="animate-spin h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-    </div>
+      <!-- Search -->
+      <v-card class="p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700" elevation="0">
+        <v-text-field
+          v-model="searchQuery"
+          :placeholder="$t('crm.search_placeholder')"
+          prepend-inner-icon="mdi-magnify"
+          variant="outlined"
+          density="comfortable"
+          hide-details
+          class="bg-gray-50 dark:bg-gray-900 rounded-xl"
+        ></v-text-field>
+      </v-card>
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div v-for="customer in filteredCustomers" :key="customer._id" class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow p-6 relative">
-        <div class="flex justify-between items-start mb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold text-xl uppercase">
-              {{ customer.name ? customer.name.charAt(0) : '?' }}
+      <!-- Customers Grid -->
+      <div v-if="loading" class="flex justify-center p-12">
+        <v-progress-circular indeterminate color="indigo-darken-1" size="40"></v-progress-circular>
+      </div>
+
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <v-card
+          v-for="customer in filteredCustomers"
+          :key="customer._id"
+          class="rounded-2xl border border-gray-100 dark:border-gray-700 p-6 flex flex-col h-full hover:border-indigo-300 hover:shadow-lg transition-all"
+          elevation="0"
+        >
+          <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center gap-3">
+              <v-avatar color="indigo-lighten-4" size="48" class="text-indigo-darken-2 font-black text-xl">
+                {{ customer.name ? customer.name.charAt(0) : '?' }}
+              </v-avatar>
+              <div>
+                <h3 class="font-bold text-gray-900 dark:text-white text-lg leading-tight">{{ customer.name }}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ customer.phone || $t('crm.no_phone') }}</p>
+              </div>
             </div>
+            <v-btn
+              @click="openEditModal(customer)"
+              icon="mdi-pencil"
+              variant="text"
+              color="indigo"
+              size="small"
+            ></v-btn>
+          </div>
+          
+          <div class="space-y-2 mb-6 flex-1">
+            <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2">
+              <v-icon size="small" color="grey">mdi-email</v-icon>
+              {{ customer.email || $t('crm.no_email') }}
+            </p>
+            <p class="text-sm text-gray-600 dark:text-gray-400 flex items-start gap-2">
+              <v-icon size="small" color="grey" class="mt-0.5">mdi-map-marker</v-icon>
+              <span class="truncate">{{ customer.address || $t('crm.no_address') }}</span>
+            </p>
+          </div>
+
+          <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 border border-gray-100 dark:border-gray-700 flex justify-between items-center mt-auto">
             <div>
-              <h3 class="font-bold text-gray-900 dark:text-white text-lg leading-tight">{{ customer.name }}</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">{{ customer.phone || $t('crm.no_phone') }}</p>
+              <p class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">{{ $t('crm.outstanding_debt') }}</p>
+              <p class="text-xl font-black" :class="(customer.totalDebt || 0) > 0 ? 'text-red-600' : 'text-emerald-600'">
+                ${{ (customer.totalDebt || 0).toFixed(2) }}
+              </p>
             </div>
+            <v-btn
+              @click="openDebtModal(customer)"
+              variant="outlined"
+              color="grey-darken-1"
+              class="text-none font-bold bg-white dark:bg-gray-800"
+              size="small"
+              rounded="lg"
+            >
+              {{ $t('crm.settle') }}
+            </v-btn>
           </div>
-          <button @click="openEditModal(customer)" class="text-gray-400 hover:text-indigo-600 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-          </button>
-        </div>
-        
-        <div class="space-y-2 mb-6">
-          <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center"><svg class="w-4 h-4 me-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg> {{ customer.email || $t('crm.no_email') }}</p>
-          <p class="text-sm text-gray-600 dark:text-gray-400 flex items-start"><svg class="w-4 h-4 me-2 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> <span class="truncate">{{ customer.address || $t('crm.no_address') }}</span></p>
-        </div>
-
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 border border-gray-100 dark:border-gray-700 flex justify-between items-center">
-          <div>
-            <p class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">{{ $t('crm.outstanding_debt') }}</p>
-            <p class="text-xl font-black" :class="(customer.totalDebt || 0) > 0 ? 'text-red-600' : 'text-emerald-600'">${{ (customer.totalDebt || 0).toFixed(2) }}</p>
-          </div>
-          <button @click="openDebtModal(customer)" class="px-3 py-1.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-900 transition-colors shadow-sm">
-            {{ $t('crm.settle') }}
-          </button>
-        </div>
+        </v-card>
       </div>
-    </div>
 
-    <!-- Customer Add/Edit Modal -->
-    <div v-if="showModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
-        <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900 flex-shrink-0">
-          <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ isEditing ? $t('crm.edit_customer') : $t('crm.add_customer') }}</h3>
-          <button @click="showModal = false" class="text-gray-400 hover:text-gray-600 dark:text-gray-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        </div>
-        <div class="p-6 overflow-y-auto flex-1">
-          <form @submit.prevent="saveCustomer" class="space-y-4">
+      <!-- Customer Add/Edit Modal -->
+      <v-dialog v-model="showModal" max-width="500" scrollable>
+        <v-card class="rounded-2xl border border-gray-100 dark:border-gray-700">
+          <v-card-title class="bg-gray-50 dark:bg-gray-900 px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+            <span class="text-lg font-bold text-gray-900 dark:text-white">{{ isEditing ? $t('crm.edit_customer') : $t('crm.add_customer') }}</span>
+            <v-btn icon="mdi-close" variant="text" size="small" @click="showModal = false"></v-btn>
+          </v-card-title>
+          
+          <v-card-text class="p-6" style="max-height: 70vh;">
+            <v-form @submit.prevent="saveCustomer" class="space-y-4 pt-2">
+              <v-text-field
+                v-model="form.name"
+                :label="$t('crm.full_name')"
+                required
+                variant="outlined"
+                density="comfortable"
+              ></v-text-field>
+              
+              <div class="grid grid-cols-2 gap-4">
+                <v-text-field
+                  v-model="form.phone"
+                  :label="$t('crm.phone')"
+                  variant="outlined"
+                  density="comfortable"
+                ></v-text-field>
+                <v-text-field
+                  v-model="form.email"
+                  :label="$t('crm.email')"
+                  type="email"
+                  variant="outlined"
+                  density="comfortable"
+                ></v-text-field>
+              </div>
+              
+              <v-textarea
+                v-model="form.address"
+                :label="$t('crm.address')"
+                rows="2"
+                variant="outlined"
+                density="comfortable"
+              ></v-textarea>
+              
+              <div class="pt-4 flex justify-end gap-3 mt-4">
+                <v-btn variant="outlined" color="grey-darken-1" @click="showModal = false" class="text-none font-bold">
+                  {{ $t('crm.cancel') }}
+                </v-btn>
+                <v-btn type="submit" color="indigo-darken-1" variant="flat" class="text-none font-bold">
+                  {{ $t('crm.save_customer') }}
+                </v-btn>
+              </div>
+            </v-form>
+          </v-card-text>
+        </v-card>
+      </v-dialog>
+
+      <!-- Debt Settlement Modal -->
+      <v-dialog v-model="showDebtModal" max-width="700" scrollable>
+        <v-card class="rounded-2xl border border-gray-100 dark:border-gray-700">
+          <v-card-title class="bg-gray-50 dark:bg-gray-900 px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
             <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('crm.full_name') }}</label>
-              <input v-model="form.name" type="text" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
+              <span class="text-lg font-bold text-gray-900 dark:text-white">{{ $t('crm.manage_debt') }} {{ activeCustomer?.name }}</span>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('crm.current_balance') }} <span class="font-bold text-red-600">${{ (activeCustomer?.totalDebt || 0).toFixed(2) }}</span></p>
             </div>
-            <div class="grid grid-cols-2 gap-4">
-              <div>
-                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('crm.phone') }}</label>
-                <input v-model="form.phone" type="text" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
+            <v-btn icon="mdi-close" variant="text" size="small" @click="showDebtModal = false"></v-btn>
+          </v-card-title>
+          
+          <v-card-text class="p-0 bg-gray-50 dark:bg-gray-900/30 flex flex-col h-[50vh]">
+            <div class="flex-1 overflow-y-auto p-6">
+              <h4 class="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase mb-4">{{ $t('crm.ledger_history') }}</h4>
+              <div v-if="debtLogs.length === 0" class="text-center p-4 text-gray-500 dark:text-gray-400 text-sm">{{ $t('crm.no_debt_records') }}</div>
+              <div class="space-y-3">
+                <v-card
+                  v-for="log in debtLogs"
+                  :key="log._id"
+                  class="rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm p-4 flex justify-between items-center"
+                  elevation="0"
+                >
+                  <div>
+                    <p class="font-bold text-gray-900 dark:text-white text-sm flex items-center">
+                      <span v-if="log.type === 'charge'" class="w-2 h-2 rounded-full bg-red-500 me-2"></span>
+                      <span v-else class="w-2 h-2 rounded-full bg-emerald-500 me-2"></span>
+                      {{ log.type === 'charge' ? $t('crm.debt_added') : $t('crm.payment_received') }}
+                    </p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ new Date(log.date).toLocaleString() }} &bull; {{ log.notes || (log.orderId ? `Order ${log.orderId.orderNumber}` : $t('crm.manual_entry')) }}</p>
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('crm.method') }} {{ log.paymentMethod }}</p>
+                  </div>
+                  <div class="text-end">
+                    <span class="font-black text-lg" :class="log.type === 'charge' ? 'text-red-600' : 'text-emerald-600'">
+                      {{ log.type === 'charge' ? '+' : '-' }}${{ log.amount.toFixed(2) }}
+                    </span>
+                  </div>
+                </v-card>
               </div>
-              <div>
-                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('crm.email') }}</label>
-                <input v-model="form.email" type="email" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
-              </div>
             </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('crm.address') }}</label>
-              <textarea v-model="form.address" rows="2" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500"></textarea>
-            </div>
-            <div class="flex justify-end gap-3 pt-4 border-t">
-              <button type="button" @click="showModal = false" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:bg-gray-900">{{ $t('crm.cancel') }}</button>
-              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700">{{ $t('crm.save_customer') }}</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
 
-    <!-- Debt Settlement Modal -->
-    <div v-if="showDebtModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
-          <div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ $t('crm.manage_debt') }} {{ activeCustomer?.name }}</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('crm.current_balance') }} <span class="font-bold text-red-600">${{ (activeCustomer?.totalDebt || 0).toFixed(2) }}</span></p>
-          </div>
-          <button @click="showDebtModal = false" class="text-gray-400 hover:text-gray-600 dark:text-gray-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        </div>
-        
-        <div class="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-gray-900">
-          <h4 class="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase mb-3">{{ $t('crm.ledger_history') }}</h4>
-          <div v-if="debtLogs.length === 0" class="text-center p-4 text-gray-500 dark:text-gray-400 text-sm">{{ $t('crm.no_debt_records') }}</div>
-          <div class="space-y-3">
-            <div v-for="log in debtLogs" :key="log._id" class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm flex justify-between items-center">
-              <div>
-                <p class="font-bold text-gray-900 dark:text-white text-sm flex items-center">
-                  <span v-if="log.type === 'charge'" class="w-2 h-2 rounded-full bg-red-500 me-2"></span>
-                  <span v-else class="w-2 h-2 rounded-full bg-emerald-500 me-2"></span>
-                  {{ log.type === 'charge' ? $t('crm.debt_added') : $t('crm.payment_received') }}
-                </p>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ new Date(log.date).toLocaleString() }} &bull; {{ log.notes || (log.orderId ? `Order ${log.orderId.orderNumber}` : $t('crm.manual_entry')) }}</p>
-                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('crm.method') }} {{ log.paymentMethod }}</p>
-              </div>
-              <div class="text-end">
-                <span class="font-black text-lg" :class="log.type === 'charge' ? 'text-red-600' : 'text-emerald-600'">
-                  {{ log.type === 'charge' ? '+' : '-' }}${{ log.amount.toFixed(2) }}
-                </span>
-              </div>
+            <div class="p-6 bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700 shrink-0">
+              <v-form @submit.prevent="submitDebtAdjustment" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                  <v-select
+                    v-model="debtForm.type"
+                    :label="$t('crm.transaction_type')"
+                    :items="[
+                      { title: $t('crm.receive_payment'), value: 'payment' },
+                      { title: $t('crm.manual_charge'), value: 'charge' }
+                    ]"
+                    variant="outlined"
+                    density="comfortable"
+                  ></v-select>
+                  <v-text-field
+                    v-model="debtForm.amount"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    :label="$t('crm.amount')"
+                    required
+                    variant="outlined"
+                    density="comfortable"
+                  ></v-text-field>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <v-select
+                    v-model="debtForm.paymentMethod"
+                    :label="$t('crm.payment_method')"
+                    :items="[
+                      { title: $t('crm.cash'), value: 'Cash' },
+                      { title: $t('crm.bank_transfer'), value: 'Card' }
+                    ]"
+                    variant="outlined"
+                    density="comfortable"
+                  ></v-select>
+                  <v-text-field
+                    v-model="debtForm.notes"
+                    :label="$t('crm.notes')"
+                    :placeholder="$t('crm.notes_placeholder')"
+                    required
+                    variant="outlined"
+                    density="comfortable"
+                  ></v-text-field>
+                </div>
+                
+                <div class="flex justify-end pt-2">
+                  <v-btn
+                    type="submit"
+                    :color="debtForm.type === 'payment' ? 'emerald-darken-1' : 'red-darken-1'"
+                    variant="flat"
+                    block
+                    class="text-none font-bold rounded-xl h-[44px]"
+                  >
+                    {{ debtForm.type === 'payment' ? $t('crm.process_payment') : $t('crm.add_debt_charge') }}
+                  </v-btn>
+                </div>
+              </v-form>
             </div>
-          </div>
-        </div>
-
-        <div class="p-6 bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700">
-          <form @submit.prevent="submitDebtAdjustment" class="space-y-4">
-            <div class="grid grid-cols-2 gap-4">
-              <div>
-                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('crm.transaction_type') }}</label>
-                <select v-model="debtForm.type" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
-                  <option value="payment">{{ $t('crm.receive_payment') }}</option>
-                  <option value="charge">{{ $t('crm.manual_charge') }}</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('crm.amount') }}</label>
-                <input v-model="debtForm.amount" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-4">
-               <div>
-                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('crm.payment_method') }}</label>
-                <select v-model="debtForm.paymentMethod" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
-                  <option value="Cash">{{ $t('crm.cash') }}</option>
-                  <option value="Card">{{ $t('crm.bank_transfer') }}</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('crm.notes') }}</label>
-                <input v-model="debtForm.notes" type="text" :placeholder="$t('crm.notes_placeholder')" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-indigo-500 focus:border-indigo-500">
-              </div>
-            </div>
-            
-            <div class="flex justify-end gap-3 pt-2">
-              <button type="submit" class="px-5 py-2.5 text-white rounded-xl font-bold w-full" :class="debtForm.type === 'payment' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'">
-                {{ debtForm.type === 'payment' ? $t('crm.process_payment') : $t('crm.add_debt_charge') }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+          </v-card-text>
+        </v-card>
+      </v-dialog>
     </div>
   </div>
 </template>

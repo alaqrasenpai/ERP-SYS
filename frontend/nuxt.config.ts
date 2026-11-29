@@ -2,12 +2,22 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@nuxtjs/color-mode'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@nuxtjs/color-mode', 'vuetify-nuxt-module'],
   colorMode: {
     classSuffix: '',
     preference: 'light',
     fallback: 'light'
   },
+  vuetify: {
+    vuetifyOptions: {
+      locale: {
+        rtl: {
+          ar: true
+        }
+      }
+    }
+  },
+
   i18n: {
     locales: [
       { code: 'ar', name: 'العربية', dir: 'rtl', file: 'ar.json' },

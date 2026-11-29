@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full w-full bg-gray-900 text-white p-4 sm:p-6 flex flex-col">
+  <v-container fluid class="h-full w-full bg-gray-900 text-white p-4 sm:p-6 flex flex-col">
     <div class="flex justify-between items-center mb-6 shrink-0">
       <h2 class="text-2xl font-black">{{ $t('restaurant.kitchen_display') }}</h2>
       <div class="flex items-center space-x-2 rtl:space-x-reverse text-sm font-bold">
@@ -12,17 +12,17 @@
     <div class="flex gap-6 flex-1 min-h-0 overflow-x-auto pb-4">
       
       <!-- Pending Column -->
-      <div class="flex-1 min-w-[320px] bg-gray-800 rounded-2xl flex flex-col overflow-hidden border border-gray-700">
-        <div class="p-4 border-b border-gray-700 bg-gray-800/50 backdrop-blur-sm">
+      <v-card class="flex-1 min-w-[320px] bg-gray-800 rounded-2xl flex flex-col overflow-hidden border border-gray-700 h-full" elevation="0">
+        <v-card-title class="p-4 border-b border-gray-700 bg-gray-800/50 backdrop-blur-sm">
           <h3 class="font-black text-lg text-yellow-400 flex items-center justify-between">
             <span>{{ $t('restaurant.pending') }}</span>
-            <span class="bg-gray-700 text-white px-2 py-1 rounded-lg text-xs">{{ pendingItems.length }}</span>
+            <v-chip color="grey-darken-3" text-color="white" size="small">{{ pendingItems.length }}</v-chip>
           </h3>
-        </div>
-        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        </v-card-title>
+        <v-card-text class="flex-1 overflow-y-auto p-4 space-y-4">
           <div v-for="order in orders" :key="'p-'+order._id">
-            <div v-for="item in order.items.filter(i => i.kitchenStatus === 'Pending')" :key="item._id" 
-                 class="bg-gray-700 p-4 rounded-xl shadow-lg border-s-4 border-yellow-400">
+            <v-card v-for="item in order.items.filter(i => i.kitchenStatus === 'Pending')" :key="item._id" 
+                 class="bg-gray-700 p-4 rounded-xl shadow-lg border-s-4 border-yellow-400 mb-4" elevation="4">
               <div class="flex justify-between items-start mb-2">
                 <div>
                   <h4 class="font-black text-lg">{{ locale === 'ar' ? item.nameAr : item.nameEn }} <span class="text-yellow-400">x{{ item.quantity }}</span></h4>
@@ -31,26 +31,26 @@
                 <div class="text-xs font-mono text-gray-400">{{ formatTime(order.createdAt) }}</div>
               </div>
               <p v-if="item.notes" class="text-sm bg-gray-800 p-2 rounded-lg text-gray-300 mb-3 italic">"{{ item.notes }}"</p>
-              <button @click="updateStatus(order._id, item._id, 'Preparing')" class="w-full py-2 bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500 hover:text-gray-900 dark:text-white border border-yellow-500/50 transition rounded-lg font-bold text-sm">
+              <v-btn block color="yellow-darken-2" variant="tonal" class="font-bold text-sm rounded-lg" @click="updateStatus(order._id, item._id, 'Preparing')">
                 Start Preparing
-              </button>
-            </div>
+              </v-btn>
+            </v-card>
           </div>
-        </div>
-      </div>
+        </v-card-text>
+      </v-card>
 
       <!-- Preparing Column -->
-      <div class="flex-1 min-w-[320px] bg-gray-800 rounded-2xl flex flex-col overflow-hidden border border-gray-700">
-        <div class="p-4 border-b border-gray-700 bg-gray-800/50 backdrop-blur-sm">
+      <v-card class="flex-1 min-w-[320px] bg-gray-800 rounded-2xl flex flex-col overflow-hidden border border-gray-700 h-full" elevation="0">
+        <v-card-title class="p-4 border-b border-gray-700 bg-gray-800/50 backdrop-blur-sm">
           <h3 class="font-black text-lg text-blue-400 flex items-center justify-between">
             <span>{{ $t('restaurant.preparing') }}</span>
-            <span class="bg-gray-700 text-white px-2 py-1 rounded-lg text-xs">{{ preparingItems.length }}</span>
+            <v-chip color="grey-darken-3" text-color="white" size="small">{{ preparingItems.length }}</v-chip>
           </h3>
-        </div>
-        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        </v-card-title>
+        <v-card-text class="flex-1 overflow-y-auto p-4 space-y-4">
           <div v-for="order in orders" :key="'pr-'+order._id">
-            <div v-for="item in order.items.filter(i => i.kitchenStatus === 'Preparing')" :key="item._id" 
-                 class="bg-gray-700 p-4 rounded-xl shadow-lg border-s-4 border-blue-400">
+            <v-card v-for="item in order.items.filter(i => i.kitchenStatus === 'Preparing')" :key="item._id" 
+                 class="bg-gray-700 p-4 rounded-xl shadow-lg border-s-4 border-blue-400 mb-4" elevation="4">
               <div class="flex justify-between items-start mb-2">
                 <div>
                   <h4 class="font-black text-lg">{{ locale === 'ar' ? item.nameAr : item.nameEn }} <span class="text-blue-400">x{{ item.quantity }}</span></h4>
@@ -59,42 +59,41 @@
                 <div class="text-xs font-mono text-blue-300 animate-pulse">Cooking...</div>
               </div>
               <p v-if="item.notes" class="text-sm bg-gray-800 p-2 rounded-lg text-gray-300 mb-3 italic">"{{ item.notes }}"</p>
-              <button @click="updateStatus(order._id, item._id, 'Ready')" class="w-full py-2 bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white border border-blue-500/50 transition rounded-lg font-bold text-sm">
+              <v-btn block color="blue-darken-2" variant="tonal" class="font-bold text-sm rounded-lg" @click="updateStatus(order._id, item._id, 'Ready')">
                 Mark Ready
-              </button>
-            </div>
+              </v-btn>
+            </v-card>
           </div>
-        </div>
-      </div>
+        </v-card-text>
+      </v-card>
 
       <!-- Ready Column -->
-      <div class="flex-1 min-w-[320px] bg-gray-800 rounded-2xl flex flex-col overflow-hidden border border-gray-700">
-        <div class="p-4 border-b border-gray-700 bg-gray-800/50 backdrop-blur-sm">
+      <v-card class="flex-1 min-w-[320px] bg-gray-800 rounded-2xl flex flex-col overflow-hidden border border-gray-700 h-full" elevation="0">
+        <v-card-title class="p-4 border-b border-gray-700 bg-gray-800/50 backdrop-blur-sm">
           <h3 class="font-black text-lg text-green-400 flex items-center justify-between">
             <span>{{ $t('restaurant.ready') }}</span>
-            <span class="bg-gray-700 text-white px-2 py-1 rounded-lg text-xs">{{ readyItems.length }}</span>
+            <v-chip color="grey-darken-3" text-color="white" size="small">{{ readyItems.length }}</v-chip>
           </h3>
-        </div>
-        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        </v-card-title>
+        <v-card-text class="flex-1 overflow-y-auto p-4 space-y-4">
           <div v-for="order in orders" :key="'r-'+order._id">
-            <div v-for="item in order.items.filter(i => i.kitchenStatus === 'Ready')" :key="item._id" 
-                 class="bg-gray-700 p-4 rounded-xl shadow-lg border-s-4 border-green-400">
+            <v-card v-for="item in order.items.filter(i => i.kitchenStatus === 'Ready')" :key="item._id" 
+                 class="bg-gray-700 p-4 rounded-xl shadow-lg border-s-4 border-green-400 mb-4" elevation="4">
               <div class="flex justify-between items-start mb-2">
                 <div>
                   <h4 class="font-black text-lg">{{ locale === 'ar' ? item.nameAr : item.nameEn }} <span class="text-green-400">x{{ item.quantity }}</span></h4>
                   <p class="text-xs text-gray-400 mt-1">{{ order.orderType }} - {{ order.orderType === 'Dine-In' ? order.tableId?.tableNumber : order.deliveryDetails?.providerName }}</p>
                 </div>
               </div>
-              <button @click="updateStatus(order._id, item._id, 'Served')" class="w-full py-2 bg-green-500/10 text-green-400 hover:bg-green-500 hover:text-gray-900 dark:text-white border border-green-500/50 transition rounded-lg font-bold text-sm">
+              <v-btn block color="green-darken-2" variant="tonal" class="font-bold text-sm rounded-lg" @click="updateStatus(order._id, item._id, 'Served')">
                 Served
-              </button>
-            </div>
+              </v-btn>
+            </v-card>
           </div>
-        </div>
-      </div>
-
+        </v-card-text>
+      </v-card>
     </div>
-  </div>
+  </v-container>
 </template>
 
 <script setup>

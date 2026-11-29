@@ -6,44 +6,41 @@
           <h2 class="text-2xl font-black text-gray-900 dark:text-white">{{ $t('restaurant.sections_management') }}</h2>
           <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('restaurant.sections_desc') }}</p>
         </div>
-        <button @click="openAddModal" class="bg-gray-900 text-white px-6 py-2.5 rounded-xl font-bold shadow-sm hover:bg-gray-800 transition flex items-center">
-          <svg class="w-5 h-5 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        <v-btn color="grey-darken-4" variant="flat" class="text-none font-bold rounded-xl" @click="openAddModal">
+          <v-icon start>mdi-plus</v-icon>
           {{ $t('restaurant.add_section') }}
-        </button>
+        </v-btn>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
-        <div v-if="loading" class="p-8 text-center text-gray-400">Loading...</div>
-        
-        <table v-else class="w-full text-left text-sm whitespace-nowrap">
-          <thead class="bg-gray-50 dark:bg-gray-900/50 text-gray-500 dark:text-gray-400 font-bold">
-            <tr>
-              <th class="px-6 py-4">{{ $t('restaurant.section_name') }}</th>
-              <th class="px-6 py-4">{{ $t('restaurant.section_description') }}</th>
-              <th class="px-6 py-4 text-end">{{ $t('general.actions') }}</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-            <tr v-for="section in sections" :key="section._id" class="hover:bg-gray-50 dark:bg-gray-900/50 transition">
-              <td class="px-6 py-4 font-bold text-gray-900 dark:text-white">{{ section.name }}</td>
-              <td class="px-6 py-4 text-gray-500 dark:text-gray-400 truncate max-w-xs">{{ section.description || '--' }}</td>
-              <td class="px-6 py-4 text-end">
-                <button @click="openEditModal(section)" class="text-gray-400 hover:text-indigo-600 transition p-2">
-                  <svg class="w-5 h-5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                </button>
-                <button @click="deleteSection(section._id)" class="text-gray-400 hover:text-red-600 transition p-2">
-                  <svg class="w-5 h-5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                </button>
-              </td>
-            </tr>
-            <tr v-if="!sections.length">
-              <td colspan="3" class="px-6 py-12 text-center text-gray-400">
-                {{ $t('restaurant.no_sections') }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <v-card class="rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm" elevation="0">
+        <v-data-table
+          :headers="[
+            { title: $t('restaurant.section_name'), key: 'name' },
+            { title: $t('restaurant.section_description'), key: 'description' },
+            { title: $t('general.actions'), key: 'actions', sortable: false, align: 'end' }
+          ]"
+          :items="sections"
+          :loading="loading"
+          hover
+          class="bg-transparent"
+        >
+          <template v-slot:item.name="{ item }">
+            <span class="font-bold">{{ item.name }}</span>
+          </template>
+          <template v-slot:item.description="{ item }">
+            <span class="text-gray-500 truncate max-w-xs d-inline-block">{{ item.description || '--' }}</span>
+          </template>
+          <template v-slot:item.actions="{ item }">
+            <v-btn icon="mdi-pencil" variant="text" color="indigo" size="small" @click="openEditModal(item)"></v-btn>
+            <v-btn icon="mdi-delete" variant="text" color="error" size="small" @click="deleteSection(item._id)"></v-btn>
+          </template>
+          <template v-slot:no-data>
+            <div class="py-12 text-center text-gray-400">
+              {{ $t('restaurant.no_sections') }}
+            </div>
+          </template>
+        </v-data-table>
+      </v-card>
     </div>
     
     <RestaurantSectionFormModal 

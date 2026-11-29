@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-100 dark:bg-gray-700 p-8">
+  <div class="min-h-screen p-4 sm:p-8">
     <div class="max-w-7xl mx-auto">
       <div class="flex justify-between items-center mb-8">
         <div>
@@ -7,101 +7,141 @@
           <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('roles.description', 'Manage system roles and their access levels') }}</p>
         </div>
         <div class="flex gap-4">
-          <button @click="openAddModal" class="px-5 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 shadow-sm transition-colors flex items-center">
-            <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          <v-btn
+            @click="openAddModal"
+            color="indigo"
+            elevation="0"
+            class="text-none font-bold"
+            height="44"
+          >
+            <template v-slot:prepend>
+              <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            </template>
             {{ $t('roles.add_role', 'Add New Role') }}
-          </button>
+          </v-btn>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-xl overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
-          <thead class="bg-gray-50 dark:bg-gray-900">
+      <v-card class="rounded-xl" elevation="0" border>
+        <v-table hover>
+          <thead>
             <tr>
-              <th scope="col" class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('roles.name', 'Role Name') }}</th>
-              <th scope="col" class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('roles.permissions', 'Permissions Count') }}</th>
-              <th scope="col" class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('roles.actions', 'Actions') }}</th>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('roles.name', 'Role Name') }}</th>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('roles.permissions', 'Permissions Count') }}</th>
+              <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('roles.actions', 'Actions') }}</th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
+          <tbody>
             <tr v-if="roles.length === 0">
               <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400">No roles found.</td>
             </tr>
-            <tr v-for="role in roles" :key="role._id" class="hover:bg-gray-50 dark:bg-gray-900">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-white">{{ role.name }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                <span v-if="role.permissions.includes('*')" class="px-2 py-1 bg-rose-100 text-rose-700 rounded text-xs font-bold">Full Access (Super)</span>
+            <tr v-for="role in roles" :key="role._id">
+              <td class="text-sm font-semibold text-gray-900 dark:text-white">{{ role.name }}</td>
+              <td class="text-sm text-gray-500 dark:text-gray-400">
+                <v-chip v-if="role.permissions.includes('*')" color="error" size="small" variant="tonal" class="font-bold">Full Access (Super)</v-chip>
                 <span v-else>{{ role.permissions.length }} permissions</span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-start font-medium">
-                <button @click="openEditModal(role)" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 me-3 font-bold">
+              <td class="text-sm text-start font-medium">
+                <v-btn
+                  @click="openEditModal(role)"
+                  variant="text"
+                  color="indigo"
+                  size="small"
+                  class="text-none font-bold me-2"
+                >
                   {{ $t('roles.edit', 'Edit') }}
-                </button>
-                <button v-if="role.name !== 'Admin' && role.name !== 'Store Admin'" @click="deleteRole(role._id)" class="text-rose-600 hover:text-rose-900 dark:text-rose-400 dark:hover:text-rose-300 font-bold">
+                </v-btn>
+                <v-btn
+                  v-if="role.name !== 'Admin' && role.name !== 'Store Admin'"
+                  @click="deleteRole(role._id)"
+                  variant="text"
+                  color="error"
+                  size="small"
+                  class="text-none font-bold"
+                >
                   {{ $t('roles.delete', 'Delete') }}
-                </button>
+                </v-btn>
               </td>
             </tr>
           </tbody>
-        </table>
-      </div>
+        </v-table>
+      </v-card>
 
       <!-- Add/Edit Role Modal -->
-      <ClientOnly>
-        <Teleport to="body">
-          <div v-if="showModal" class="fixed z-[100] inset-0 overflow-y-auto">
-            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-              <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity" @click="showModal = false"></div>
-              
-              <div class="relative transform overflow-hidden rounded-2xl bg-white dark:bg-gray-800 text-start shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-3xl border border-gray-100 dark:border-gray-700">
-                <form @submit.prevent="saveRole" class="flex flex-col max-h-[90vh]">
-                  <div class="bg-white dark:bg-gray-800 px-6 py-5 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center shrink-0">
-                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ isEditMode ? $t('roles.edit_role', 'Edit Role') : $t('roles.add_new_role', 'Add New Role') }}</h3>
-                    <button type="button" @click="showModal = false" class="text-gray-400 hover:text-gray-500">
-                      <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                    </button>
-                  </div>
-                  
-                  <div class="px-6 py-6 overflow-y-auto bg-gray-50 dark:bg-gray-800/50 flex-1">
-                    <div class="mb-6">
-                      <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('roles.role_name', 'Role Name') }}</label>
-                      <input v-model="form.name" type="text" required class="block w-full border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                    </div>
+      <v-dialog v-model="showModal" max-width="900" scrollable>
+        <v-card class="rounded-2xl">
+          <v-form @submit.prevent="saveRole">
+            <v-card-title class="px-6 py-5 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+              <span class="text-xl font-bold text-gray-900 dark:text-white">{{ isEditMode ? $t('roles.edit_role', 'Edit Role') : $t('roles.add_new_role', 'Add New Role') }}</span>
+              <v-btn icon variant="text" size="small" @click="showModal = false">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+              </v-btn>
+            </v-card-title>
 
-                    <div v-if="form.name === 'Admin' || form.name === 'Store Admin'" class="bg-yellow-50 text-yellow-800 p-4 rounded-lg mb-6 text-sm font-medium">
-                      {{ $t('roles.system_role_warning', 'This is a system role. It automatically has full access to all features.') }}
-                    </div>
-                    
-                    <div v-else>
-                      <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-4">{{ $t('roles.module_permissions', 'Module Permissions') }}</h4>
-                      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div v-for="(perms, moduleName) in availablePermissions" :key="moduleName" class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                          <h5 class="font-bold text-gray-800 dark:text-gray-200 mb-3 capitalize">{{ $t(`permissions.module_${moduleName}`, moduleName.replace(/_/g, ' ')) }}</h5>
-                          <div class="space-y-2">
-                            <label v-for="p in perms" :key="p.value" class="flex items-center">
-                              <input type="checkbox" :value="p.value" v-model="form.permissions" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                              <span class="ms-2 text-sm text-gray-700 dark:text-gray-300">{{ $t(p.labelKey, p.fallback) }}</span>
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div class="bg-white dark:bg-gray-900 px-6 py-4 flex flex-row-reverse border-t border-gray-100 dark:border-gray-700 shrink-0">
-                    <button type="submit" class="inline-flex justify-center rounded-lg px-6 py-2.5 bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 shadow-sm ms-3">
-                      {{ $t('roles.save', 'Save Role') }}
-                    </button>
-                    <button type="button" @click="showModal = false" class="inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 px-6 py-2.5 bg-white dark:bg-gray-800 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-900 shadow-sm">
-                      {{ $t('roles.cancel', 'Cancel') }}
-                    </button>
-                  </div>
-                </form>
+            <v-card-text class="px-6 py-6 bg-gray-50 dark:bg-gray-800/50">
+              <div class="mb-6">
+                <v-text-field
+                  v-model="form.name"
+                  :label="$t('roles.role_name', 'Role Name')"
+                  variant="outlined"
+                  required
+                  hide-details
+                ></v-text-field>
               </div>
-            </div>
-          </div>
-        </Teleport>
-      </ClientOnly>
+
+              <v-alert
+                v-if="form.name === 'Admin' || form.name === 'Store Admin'"
+                type="warning"
+                variant="tonal"
+                class="rounded-xl mb-6"
+              >
+                <p class="text-sm font-medium">{{ $t('roles.system_role_warning', 'This is a system role. It automatically has full access to all features.') }}</p>
+              </v-alert>
+
+              <div v-else>
+                <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-4">{{ $t('roles.module_permissions', 'Module Permissions') }}</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <v-card v-for="(perms, moduleName) in availablePermissions" :key="moduleName" variant="outlined" class="p-4 rounded-xl">
+                    <h5 class="font-bold text-gray-800 dark:text-gray-200 mb-3 capitalize">{{ $t(`permissions.module_${moduleName}`, moduleName.replace(/_/g, ' ')) }}</h5>
+                    <div class="space-y-1">
+                      <v-checkbox
+                        v-for="p in perms"
+                        :key="p.value"
+                        :value="p.value"
+                        v-model="form.permissions"
+                        :label="$t(p.labelKey, p.fallback)"
+                        color="indigo"
+                        density="compact"
+                        hide-details
+                        class="mt-0"
+                      ></v-checkbox>
+                    </div>
+                  </v-card>
+                </div>
+              </div>
+            </v-card-text>
+
+            <v-card-actions class="bg-white dark:bg-gray-900 px-6 py-4 flex flex-row-reverse border-t border-gray-100 dark:border-gray-700">
+              <v-btn
+                type="submit"
+                color="indigo"
+                variant="flat"
+                class="text-none font-bold ms-3"
+              >
+                {{ $t('roles.save', 'Save Role') }}
+              </v-btn>
+              <v-btn
+                @click="showModal = false"
+                color="grey-darken-1"
+                variant="outlined"
+                class="text-none font-bold"
+              >
+                {{ $t('roles.cancel', 'Cancel') }}
+              </v-btn>
+            </v-card-actions>
+          </v-form>
+        </v-card>
+      </v-dialog>
     </div>
   </div>
 </template>

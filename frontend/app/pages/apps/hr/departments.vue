@@ -6,125 +6,86 @@
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">{{ $t('departments.title') }}</h1>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('departments.description') }}</p>
       </div>
-      <button @click="openAddModal" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all flex items-center">
-        <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+      <v-btn color="indigo-darken-1" prepend-icon="mdi-plus" class="text-none font-weight-bold shadow-lg shadow-indigo-200" rounded="xl" @click="openAddModal">
         {{ $t('departments.add') }}
-      </button>
+      </v-btn>
     </div>
 
     <!-- Table -->
-    <div class="bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-xl overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
-          <thead class="bg-gray-50 dark:bg-gray-900">
-            <tr>
-              <th class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.name') }}</th>
-              <th class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.code') }}</th>
-              <th class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.manager') }}</th>
-              <th class="px-6 py-4 text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.parent') }}</th>
-              <th class="px-6 py-4 text-end text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.actions') }}</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
-            <tr v-for="dept in hierarchicalDepartments" :key="dept._id" class="hover:bg-gray-50 dark:bg-gray-900 transition-colors">
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="flex items-center" :style="{ 'padding-inline-start': dept.level > 0 ? `${dept.level * 2.5}rem` : '0' }">
-                  <!-- Branch Icon for Sub-departments -->
-                  <div v-if="dept.level > 0" class="text-gray-300 dark:text-gray-600 me-3 flex-shrink-0 flex items-center justify-center">
-                    <svg class="w-5 h-5 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                  </div>
-                  <div class="h-10 w-10 rounded-xl flex items-center justify-center font-bold me-3 shadow-inner" :class="dept.level === 0 ? 'bg-indigo-600 text-white' : 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400'">
-                    {{ dept.name.charAt(0) }}
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                      {{ dept.name }}
-                      <span v-if="dept.level === 0" class="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-widest bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">Main</span>
-                    </div>
-                    <div class="text-xs text-gray-500">{{ dept.description || '' }}</div>
-                  </div>
+    <v-card class="rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden" elevation="0">
+      <v-table hover>
+        <thead class="bg-gray-50 dark:bg-gray-900">
+          <tr>
+            <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.name') }}</th>
+            <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.code') }}</th>
+            <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.manager') }}</th>
+            <th class="text-start text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.parent') }}</th>
+            <th class="text-end text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $t('departments.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="dept in hierarchicalDepartments" :key="dept._id" class="hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors">
+            <td>
+              <div class="flex items-center" :style="{ 'padding-inline-start': dept.level > 0 ? `${dept.level * 2.5}rem` : '0' }">
+                <div v-if="dept.level > 0" class="text-gray-300 dark:text-gray-600 me-3 flex-shrink-0 flex items-center justify-center">
+                  <v-icon size="small" class="rtl:-scale-x-100">mdi-chevron-right</v-icon>
                 </div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-mono">{{ dept.code }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                <span v-if="dept.managerId" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">
-                  {{ dept.managerId.name }}
-                </span>
-                <span v-else class="text-xs text-gray-400">{{ $t('departments.no_manager') }}</span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                {{ dept.parentDepartmentId ? dept.parentDepartmentId.name : $t('departments.no_parent') }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
-                <button @click="openEditModal(dept)" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 me-3 font-bold">{{ $t('departments.edit') }}</button>
-                <button @click="deleteDepartment(dept._id)" class="text-rose-600 dark:text-rose-400 hover:text-rose-900 font-bold">{{ $t('departments.delete') }}</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Modal -->
-    <div v-if="showModal" class="fixed z-50 inset-0 overflow-y-auto">
-      <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity" @click="showModal = false"></div>
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-2xl text-start overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full border border-gray-100 dark:border-gray-700">
-          <form @submit.prevent="saveDepartment">
-            <div class="bg-white dark:bg-gray-800 px-6 py-6">
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
-                {{ isEditing ? $t('departments.edit') : $t('departments.add') }}
-              </h3>
-              
-              <div class="space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('departments.name') }}</label>
-                    <input v-model="form.name" type="text" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('departments.code') }}</label>
-                    <input v-model="form.code" type="text" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('departments.manager') }}</label>
-                    <select v-model="form.managerId" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option :value="null">{{ $t('departments.no_manager') }}</option>
-                      <option v-for="emp in employees" :key="emp._id" :value="emp._id">{{ emp.name }}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('departments.parent') }}</label>
-                    <select v-model="form.parentDepartmentId" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                      <option :value="null">{{ $t('departments.no_parent') }}</option>
-                      <option v-for="d in availableParentDepartments" :key="d._id" :value="d._id">{{ d.name }}</option>
-                    </select>
-                  </div>
-                </div>
-
+                <v-avatar :color="dept.level === 0 ? 'indigo-darken-1' : 'indigo-lighten-5'" size="40" class="me-3 font-weight-bold" :class="dept.level === 0 ? 'text-white' : 'text-indigo-700'">
+                  {{ dept.name.charAt(0) }}
+                </v-avatar>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('departments.desc') }}</label>
-                  <textarea v-model="form.description" rows="2" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
+                  <div class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                    {{ dept.name }}
+                    <v-chip v-if="dept.level === 0" size="x-small" color="amber" variant="tonal" class="font-weight-bold uppercase">Main</v-chip>
+                  </div>
+                  <div class="text-xs text-gray-500">{{ dept.description || '' }}</div>
                 </div>
               </div>
+            </td>
+            <td class="text-sm text-gray-500 dark:text-gray-400 font-mono">{{ dept.code }}</td>
+            <td class="text-sm text-gray-500 dark:text-gray-400">
+              <v-chip v-if="dept.managerId" size="small" color="success" variant="tonal" class="font-weight-medium">{{ dept.managerId.name }}</v-chip>
+              <span v-else class="text-xs text-gray-400">{{ $t('departments.no_manager') }}</span>
+            </td>
+            <td class="text-sm text-gray-500 dark:text-gray-400">
+              {{ dept.parentDepartmentId ? dept.parentDepartmentId.name : $t('departments.no_parent') }}
+            </td>
+            <td class="text-end whitespace-nowrap">
+              <v-btn variant="text" color="indigo" class="font-weight-bold me-2" @click="openEditModal(dept)">{{ $t('departments.edit') }}</v-btn>
+              <v-btn variant="text" color="error" class="font-weight-bold" @click="deleteDepartment(dept._id)">{{ $t('departments.delete') }}</v-btn>
+            </td>
+          </tr>
+        </tbody>
+      </v-table>
+    </v-card>
 
+    <!-- Modal -->
+    <v-dialog v-model="showModal" max-width="600px">
+      <v-card class="rounded-2xl border border-gray-100 dark:border-gray-700 shadow-2xl">
+        <v-form @submit.prevent="saveDepartment">
+          <v-card-title class="px-6 py-6 text-xl font-bold text-gray-900 dark:text-white">
+            {{ isEditing ? $t('departments.edit') : $t('departments.add') }}
+          </v-card-title>
+
+          <v-card-text class="px-6 py-0 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <v-text-field v-model="form.name" :label="$t('departments.name')" required variant="outlined" color="indigo" density="comfortable"></v-text-field>
+              <v-text-field v-model="form.code" :label="$t('departments.code')" required variant="outlined" color="indigo" density="comfortable"></v-text-field>
             </div>
-            <div class="bg-gray-50 dark:bg-gray-900 px-6 py-4 flex flex-row-reverse border-t border-gray-100 dark:border-gray-700 flex-shrink-0 gap-3">
-              <button type="submit" class="inline-flex justify-center rounded-lg px-6 py-2.5 bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 shadow-sm ms-3">
-                {{ $t('departments.save') }}
-              </button>
-              <button type="button" @click="showModal = false" class="inline-flex justify-center rounded-lg border border-gray-300 dark:border-gray-600 px-6 py-2.5 bg-white dark:bg-gray-800 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:bg-gray-900 shadow-sm">
-                {{ $t('departments.cancel') }}
-              </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <v-select v-model="form.managerId" :label="$t('departments.manager')" :items="employees" item-title="name" item-value="_id" variant="outlined" color="indigo" density="comfortable" clearable></v-select>
+              <v-select v-model="form.parentDepartmentId" :label="$t('departments.parent')" :items="availableParentDepartments" item-title="name" item-value="_id" variant="outlined" color="indigo" density="comfortable" clearable></v-select>
             </div>
-          </form>
-        </div>
-      </div>
-    </div>
+            <v-textarea v-model="form.description" :label="$t('departments.desc')" rows="2" variant="outlined" color="indigo" density="comfortable"></v-textarea>
+          </v-card-text>
+
+          <v-card-actions class="bg-gray-50 dark:bg-gray-900 px-6 py-4 flex flex-row-reverse border-t border-gray-100 dark:border-gray-700">
+            <v-btn type="submit" color="indigo-darken-1" variant="flat" class="ms-3 rounded-lg text-sm font-bold shadow-sm" height="44">{{ $t('departments.save') }}</v-btn>
+            <v-btn variant="outlined" color="grey-darken-1" class="rounded-lg text-sm font-bold shadow-sm bg-white dark:bg-gray-800" @click="showModal = false" height="44">{{ $t('departments.cancel') }}</v-btn>
+          </v-card-actions>
+        </v-form>
+      </v-card>
+    </v-dialog>
 
   </div>
 </template>
